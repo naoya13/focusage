@@ -1,7 +1,7 @@
 # FocusAge
 
 **60-Second Attention & Distraction-Resistance Test + Daily Focus Recovery**  
-Live demo: https://naoya13.github.io/focusage/
+Live demo: https://focusage.vercel.app/
 
 ## Features
 - **Moving Target 60s / 20s Test**: Track a moving target that escalates across 3 waves while resisting 6 categories of realistic distraction traps (social alerts, urgent money/work pings, ringing incoming calls, live FOMO countdowns, fake OS dialogs, and lookalike decoy buttons).

@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FocusAge — 60秒スマホ脳テスト＆毎日フォーカス回復</title>
+  <meta name="description" content="次々割り込むSNS偽通知を無視して集中力を60秒で測定。集中年齢スコアカードを生成してシェアし、毎日のフォーカスセッションで回復するアプリ。" />
+    <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://naoya13.github.io/focusage/" />
+  <meta property="og:title" content="FocusAge — あなたの集中年齢、いま何歳？" />
+  <meta property="og:description" content="動き回るボタンを追いながら、SNS偽通知・着信・OS警告・なりすましボタンを60秒間無視できるか測定。診断カードはX・Instagramでシェア可能。" />
+  <meta property="og:image" content="https://naoya13.github.io/focusage/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FocusAge — 60秒スマホ脳テスト" />
+  <meta name="twitter:description" content="SNS偽通知・着信・OS「閉じる」の罠に釣られず60秒集中できる？あなたの集中年齢と弱点トラップを即診断。" />
+  <meta name="twitter:image" content="https://naoya13.github.io/focusage/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23ea580c%27/%3E%3Ctext x=%2732%27 y=%2742%27 text-anchor=%27middle%27 font-family=%27system-ui,sans-serif%27 font-weight=%27700%27 font-size=%2728%27 fill=%27white%27%3EFA%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f7f5f0;
+      --card: #ffffff;
+      --border: #e4e0d8;
+      --foreground: #18181b;
+      --muted-foreground: #6b6760;
+      --placeholder: #9ca3af;
+      --primary: #ea580c;
+      --primary-foreground: #ffffff;
+      --secondary: #18181b;
+      --secondary-foreground: #ffffff;
+      --link: #ea580c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #111113;
+        --card: #1b1b1f;
+        --border: #2e2e35;
+        --foreground: #f4f4f5;
+        --muted-foreground: #a1a1aa;
+        --placeholder: #71717a;
+        --primary: #f97316;
+        --primary-foreground: #ffffff;
+        --secondary: #27272a;
+        --secondary-foreground: #f4f4f5;
+        --link: #fb923c;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Segoe UI", Roboto, sans-serif; }
+  </style>
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.98); opacity: 0.9; }
+      50% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(0.98); opacity: 0.9; }
+    }
+    @keyframes slideFromLeft {
+      0% { opacity: 0; transform: translateX(-24px) scale(0.96); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes slideFromRight {
+      0% { opacity: 0; transform: translateX(24px) scale(0.96); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes ringBuzz {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(-1.2deg); }
+      30% { transform: rotate(1.2deg); }
+      45% { transform: rotate(-1deg); }
+      60% { transform: rotate(1deg); }
+    }
+    .animate-shake { animation: shake 0.32s ease-in-out; }
+    .animate-pop { animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-breathe { animation: pulseRing 3.6s ease-in-out infinite; }
+    .animate-slide-left { animation: slideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-slide-right { animation: slideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-buzz { animation: ringBuzz 0.65s ease-in-out infinite; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-xl mx-auto px-4 sm:px-6 py-5 sm:py-8 min-w-0">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <button id="brand-btn" type="button" class="flex items-center gap-2 text-left group focus:outline-none">
+        <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold tracking-tight">FA</span>
+        <span class="text-base font-semibold tracking-tight text-[var(--foreground)]">FocusAge</span>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Main navigation" class="flex items-center bg-[var(--card)] border border-[var(--border)] rounded-lg p-0.5 text-xs">
+          <button id="nav-test" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors"></button>
+          <button id="nav-recover" type="button" class="px-2.5 py-1 rounded-md font-medium transition-colors"></button>
+        </nav>
+        <button id="sound-toggle" type="button" class="px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-85 transition-opacity tabular-nums cursor-pointer" title="Sound effects">
+          SE ON
+        </button>
+        <button id="lang-toggle" type="button" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-medium text-[var(--foreground)] hover:opacity-85 transition-opacity tabular-nums cursor-pointer">
+          EN
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="pt-6 space-y-6">
+
+      <!-- ==================== SCREEN 1: START ==================== -->
+      <section id="screen-start" class="space-y-6">
+        <div class="space-y-3">
+          <p id="start-kicker" class="text-xs font-medium tracking-wider uppercase text-[var(--muted-foreground)]"></p>
+          <h1 id="start-title" class="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-[var(--foreground)]"></h1>
+          <p id="start-subtitle" class="text-sm sm:text-base leading-relaxed text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <!-- Returning User Banner -->
+        <div id="returning-banner" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div id="returning-label" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div class="flex items-baseline gap-2">
+              <span id="returning-age" class="text-2xl font-bold tabular-nums text-[var(--foreground)]"></span>
+              <span id="returning-rank" class="text-xs font-medium text-[var(--muted-foreground)]"></span>
+            </div>
+          </div>
+          <button id="returning-recover-btn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity"></button>
+        </div>
+
+        <!-- Primary Action Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span id="mode-label" class="text-xs font-medium text-[var(--muted-foreground)]"></span>
+            <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs">
+              <button id="mode-60" type="button" class="px-3 py-1 rounded-md font-medium transition-colors"></button>
+              <button id="mode-20" type="button" class="px-3 py-1 rounded-md font-medium transition-colors"></button>
+            </div>
+          </div>
+
+          <button id="start-test-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm sm:text-base font-semibold tracking-tight hover:opacity-90 active:scale-[0.99] transition-all cursor-pointer"></button>
+
+          <p id="start-note" class="text-xs text-center text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <!-- How it works (minimal typographic list) -->
+        <div class="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+          <div class="py-3.5 flex items-start gap-3.5">
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)] pt-0.5">01</span>
+            <div class="space-y-0.5">
+              <div id="step1-title" class="text-sm font-semibold text-[var(--foreground)]"></div>
+              <div id="step1-desc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+          <div class="py-3.5 flex items-start gap-3.5">
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)] pt-0.5">02</span>
+            <div class="space-y-0.5">
+              <div id="step2-title" class="text-sm font-semibold text-[var(--foreground)]"></div>
+              <div id="step2-desc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+          <div class="py-3.5 flex items-start gap-3.5">
+            <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)] pt-0.5">03</span>
+            <div class="space-y-0.5">
+              <div id="step3-title" class="text-sm font-semibold text-[var(--foreground)]"></div>
+              <div id="step3-desc" class="text-xs leading-relaxed text-[var(--muted-foreground)]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: ACTIVE TEST ==================== -->
+      <section id="screen-test" class="hidden space-y-4">
+        <!-- HUD -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5 tabular-nums">
+              <span id="test-timer" class="text-lg font-bold font-mono text-[var(--foreground)]">60.0s</span>
+              <span id="test-phase-pill" class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium"></span>
+              <span id="test-rule-hint" class="hidden sm:inline text-[var(--muted-foreground)]"></span>
+            </div>
+            <div class="flex items-center gap-3 tabular-nums">
+              <span class="text-[var(--muted-foreground)]"><span id="hud-hits-label"></span>: <strong id="hud-hits" class="text-[var(--foreground)]">0</strong></span>
+              <span class="text-[var(--muted-foreground)]"><span id="hud-baited-label"></span>: <strong id="hud-baited" class="text-[var(--error)]">0</strong></span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div id="test-progress" class="h-full bg-[var(--primary)] transition-all duration-100" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Arena -->
+        <div id="test-arena" class="relative w-full h-[430px] sm:h-[460px] rounded-2xl bg-[var(--card)] border border-[var(--border)] overflow-hidden select-none">
+          <!-- Fake notification mount points -->
+          <div id="notif-top" class="absolute top-2.5 left-2.5 right-2.5 z-20 flex flex-col gap-2 pointer-events-none"></div>
+          <div id="notif-bottom" class="absolute bottom-2.5 left-2.5 right-2.5 z-20 flex flex-col gap-2 pointer-events-none"></div>
+          <div id="notif-float" class="absolute inset-0 z-20 pointer-events-none"></div>
+
+          <!-- Moving Focus Target -->
+          <button id="focus-target" type="button" class="absolute top-0 left-0 z-[25] w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[var(--border)] bg-[var(--background)] flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 cursor-pointer focus:outline-none will-change-transform">
+            <span id="target-state-text" class="text-xs sm:text-sm font-bold tracking-tight text-[var(--muted-foreground)]"></span>
+            <span id="target-sub-text" class="text-xs text-[var(--muted-foreground)]"></span>
+          </button>
+
+          <!-- Live feedback toast inside arena -->
+          <div id="arena-feedback" class="absolute top-12 left-1/2 -translate-x-1/2 z-30 text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] opacity-0 transition-opacity duration-150 pointer-events-none shadow-sm whitespace-nowrap"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span id="test-rule-mobile" class="text-xs text-[var(--muted-foreground)] sm:hidden"></span>
+          <button id="abort-test-btn" type="button" class="ml-auto text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline underline-offset-4"></button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2.5: 3 HABIT QUESTIONS ==================== -->
+      <section id="screen-habits" class="hidden space-y-5">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span id="habit-step-label"></span>
+            <span id="habit-progress-text" class="font-mono tabular-nums">1 / 3</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div id="habit-progress-bar" class="h-full bg-[var(--primary)] transition-all duration-200" style="width: 33%;"></div>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <h2 id="habit-question" class="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]"></h2>
+          <div id="habit-options" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2.8: ANALYZING ==================== -->
+      <section id="screen-analyzing" class="hidden py-14 text-center space-y-4">
+        <div class="w-10 h-10 mx-auto rounded-full border-2 border-[var(--border)] border-t-[var(--primary)] animate-spin"></div>
+        <p id="analyzing-title" class="text-base font-semibold text-[var(--foreground)]"></p>
+        <p id="analyzing-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+      </section>
+
+      <!-- ==================== SCREEN 3: RESULT & SHARE ==================== -->
+      <section id="screen-result" class="hidden space-y-6">
+        <!-- Headline Result Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1">
+              <div id="res-kicker" class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]"></div>
+              <div class="flex items-baseline gap-2">
+                <span id="res-age" class="text-5xl sm:text-6xl font-bold tracking-tight tabular-nums text-[var(--foreground)]">54</span>
+                <span id="res-age-unit" class="text-base font-medium text-[var(--muted-foreground)]"></span>
+              </div>
+            </div>
+            <div class="text-right space-y-1">
+              <span id="res-rank-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
+              <div class="text-xs text-[var(--muted-foreground)] tabular-nums">
+                <span id="res-span-label"></span>: <strong id="res-span-value" class="text-[var(--foreground)]"></strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weakness Trap Badge -->
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="res-weakness-label" class="text-[var(--muted-foreground)] font-medium"></span>
+            <span id="res-weakness-value" class="font-bold text-[var(--foreground)]"></span>
+          </div>
+
+          <!-- Gemini-style Diagnosis Line -->
+          <div class="pt-4 border-t border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="res-roast-label" class="text-xs font-medium text-[var(--muted-foreground)]"></span>
+              <button id="reroll-roast-btn" type="button" class="text-xs text-[var(--link)] hover:underline"></button>
+            </div>
+            <p id="res-roast-text" class="text-sm sm:text-base font-medium leading-relaxed text-[var(--foreground)]"></p>
+          </div>
+
+          <!-- Metrics Row -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
+              <div id="stat-acc-label" class="text-xs text-[var(--muted-foreground)]"></div>
+              <div id="stat-acc-val" class="text-lg font-bold tabular-nums text-[var(--foreground)] mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
+              <div id="stat-baited-label" class="text-xs text-[var(--muted-foreground)]"></div>
+              <div id="stat-baited-val" class="text-lg font-bold tabular-nums text-[var(--error)] mt-0.5"></div>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-center">
+              <div id="stat-rt-label" class="text-xs text-[var(--muted-foreground)]"></div>
+              <div id="stat-rt-val" class="text-lg font-bold tabular-nums text-[var(--foreground)] mt-0.5"></div>
+            </div>
+          </div>
+
+          <!-- Resistance Chart -->
+          <div class="space-y-2 pt-2">
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <span id="chart-title"></span>
+              <span id="chart-legend"></span>
+            </div>
+            <canvas id="resistance-chart" class="w-full h-28 block rounded-lg"></canvas>
+          </div>
+        </div>
+
+        <!-- Share Card Studio -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="share-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+              <p id="share-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs">
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+                <button id="fmt-x" type="button" class="px-2.5 py-1 rounded-md font-medium"></button>
+                <button id="fmt-ig" type="button" class="px-2.5 py-1 rounded-md font-medium"></button>
+              </div>
+              <button id="card-theme-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-medium text-[var(--foreground)]"></button>
+            </div>
+          </div>
+
+          <div class="flex justify-center bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
+            <canvas id="share-canvas" class="max-w-full rounded-lg shadow-sm" style="max-height: 360px; width: auto; height: auto;"></canvas>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="download-card-btn" type="button" class="py-2.5 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"></button>
+            <button id="share-x-btn" type="button" class="py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"></button>
+            <button id="copy-text-btn" type="button" class="py-2.5 px-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Next CTA: Go to Daily Recovery -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="go-recover-btn" type="button" class="flex-1 py-3.5 px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"></button>
+          <button id="retake-test-btn" type="button" class="py-3.5 px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"></button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: DAILY RECOVERY ==================== -->
+      <section id="screen-recover" class="hidden space-y-6">
+        <!-- Recovery Status Strip -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div id="rec-age-label" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div id="rec-age-val" class="text-2xl font-bold tabular-nums text-[var(--foreground)] mt-1">--</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div id="rec-streak-label" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div id="rec-streak-val" class="text-2xl font-bold tabular-nums text-[var(--foreground)] mt-1">0</div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+            <div id="rec-mins-label" class="text-xs text-[var(--muted-foreground)]"></div>
+            <div id="rec-mins-val" class="text-2xl font-bold tabular-nums text-[var(--foreground)] mt-1">0m</div>
+          </div>
+        </div>
+
+        <!-- Focus Session Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="rec-title" class="text-base font-bold text-[var(--foreground)]"></h2>
+              <p id="rec-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+            </div>
+            <span id="rec-plan-pill" class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
+          </div>
+
+          <!-- Task input -->
+          <div class="space-y-1.5">
+            <label for="rec-task-input" id="rec-task-label" class="block text-xs font-medium text-[var(--muted-foreground)]"></label>
+            <input id="rec-task-input" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+
+          <!-- Duration selector -->
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button data-sec="30" type="button" class="dur-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium"></button>
+            <button data-sec="300" type="button" class="dur-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium"></button>
+            <button data-sec="900" type="button" class="dur-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium"></button>
+            <button data-sec="1500" type="button" class="dur-btn px-3 py-1.5 rounded-lg border border-[var(--border)] font-medium"></button>
+          </div>
+
+          <!-- Timer Display -->
+          <div class="py-5 flex flex-col items-center justify-center space-y-3">
+            <div id="rec-ring" class="w-40 h-40 rounded-full border-4 border-[var(--border)] flex flex-col items-center justify-center bg-[var(--background)] transition-colors">
+              <span id="rec-clock" class="text-3xl font-bold font-mono tabular-nums text-[var(--foreground)]">15:00</span>
+              <span id="rec-clock-status" class="text-xs text-[var(--muted-foreground)] mt-1"></span>
+            </div>
+            <div id="rec-tab-warning" class="hidden text-xs font-medium text-[var(--warning)] text-center px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"></div>
+          </div>
+
+          <!-- Session Controls -->
+          <div class="flex gap-2.5">
+            <button id="rec-start-btn" type="button" class="flex-1 py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"></button>
+            <button id="rec-reset-btn" type="button" class="hidden py-3 px-4 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-sm font-medium cursor-pointer"></button>
+          </div>
+
+          <!-- Completion Banner -->
+          <div id="rec-complete-banner" class="hidden rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-2.5">
+            <div id="rec-complete-title" class="text-sm font-bold text-[var(--success)]"></div>
+            <p id="rec-complete-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+            <button id="rec-view-card-btn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Gemini Excuse Breaker (Pro Preview) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="coach-title" class="text-sm font-bold text-[var(--foreground)]"></h3>
+              <p id="coach-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">PRO</span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button data-tone="sharp" type="button" class="tone-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium"></button>
+            <button data-tone="logical" type="button" class="tone-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium"></button>
+            <button data-tone="calm" type="button" class="tone-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-medium"></button>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="excuse-input" type="text" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <button id="excuse-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap cursor-pointer"></button>
+          </div>
+
+          <div id="coach-reply-box" class="hidden rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 text-xs sm:text-sm leading-relaxed text-[var(--foreground)]"></div>
+        </div>
+
+        <!-- Free vs Pro Monetization Preview -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="paywall-title" class="text-sm font-bold text-[var(--foreground)]"></h3>
+            <button id="toggle-pro-btn" type="button" class="px-3 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] cursor-pointer"></button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-1.5">
+              <div id="free-plan-title" class="font-semibold text-[var(--foreground)]"></div>
+              <ul id="free-plan-list" class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside"></ul>
+            </div>
+            <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3.5 space-y-1.5">
+              <div id="pro-plan-title" class="font-semibold text-[var(--foreground)]"></div>
+              <ul id="pro-plan-list" class="space-y-1 text-[var(--muted-foreground)] list-disc list-inside"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'focusage_state_v1';
+      const LIVE_URL = 'https://naoya13.github.io/focusage/';
+      const SHORT_URL = 'naoya13.github.io/focusage';
+
+      let audioCtx = null;
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, startOffset, dur, type, gainPeak) {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + startOffset;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak || 0.08, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        } catch (e) {}
+      }
+
+      function playSfx(kind) {
+        if (state && state.sound === false) return;
+        if (kind === 'signal') {
+          playTone(660, 0, 0.06, 'sine', 0.05);
+          playTone(880, 0.045, 0.07, 'sine', 0.05);
+        } else if (kind === 'hit') {
+          playTone(523.25, 0, 0.06, 'triangle', 0.09);
+          playTone(783.99, 0.05, 0.09, 'triangle', 0.08);
+        } else if (kind === 'baited') {
+          playTone(210, 0, 0.12, 'sawtooth', 0.08);
+          playTone(145, 0.09, 0.16, 'sawtooth', 0.07);
+        } else if (kind === 'call') {
+          playTone(440, 0, 0.12, 'sine', 0.07);
+          playTone(480, 0, 0.12, 'sine', 0.05);
+          playTone(440, 0.18, 0.14, 'sine', 0.07);
+          playTone(480, 0.18, 0.14, 'sine', 0.05);
+        } else if (kind === 'os') {
+          playTone(880, 0, 0.07, 'square', 0.045);
+          playTone(620, 0.08, 0.1, 'square', 0.045);
+        } else if (kind === 'notif') {
+          playTone(1046.5, 0, 0.055, 'sine', 0.05);
+          playTone(1318.5, 0.055, 0.075, 'sine', 0.045);
+        } else if (kind === 'complete') {
+          playTone(523.25, 0, 0.12, 'triangle', 0.09);
+          playTone(659.25, 0.1, 0.12, 'triangle', 0.09);
+          playTone(783.99, 0.2, 0.22, 'triangle', 0.1);
+        }
+      }
+
+      const COPY = {
+        ja: {
+          navTest: '診断テスト',
+          navRecover: '回復タイマー',
+          langBtn: 'EN',
+          startKicker: '60秒スマホ脳チェック',
+          startTitle: 'あなたの集中年齢、いま何歳？',
+          startSubtitle: '次々割り込むSNS偽通知を無視して集中を保てるか測定。診断カードはそのままXやInstagramでシェアできます。',
+          returningLabel: '前回の集中年齢',
+          returningRecoverBtn: '回復タイマーへ',
+          modeLabel: 'テスト時間',
+          mode60: '60秒（本番）',
+          mode20: '20秒（お試し）',
+          startBtn: '無料でテストを始める',
+          startNote: '登録不要・テスト＆シェアカード生成は完全無料',
+          step1Title: '動き回るボタンを追って、光った瞬間だけタップ',
+          step1Desc: '視界を横切る偽通知・着信・OS警告・なりすましボタンに釣られると集中年齢が一気に老けます。',
+          step2Title: '3問の習慣チェックに回答',
+          step2Desc: '普段のスマホ習慣とテスト結果を組み合わせて「集中年齢」と「持続秒数」を算出します。',
+          step3Title: 'シェアカード発行 → 毎日1歳ずつ若返る',
+          step3Desc: '結果をXやストーリーズで共有し、日々の集中セッションで数値を改善できます。',
+          ruleHint: '動くボタンを追って光ったらタップ・通知は無視',
+          hudHits: '命中',
+          hudBaited: '釣られた',
+          targetWait: '待機',
+          targetWaitSub: '光るまで待つ',
+          targetGo: '今タップ！',
+          targetGoSub: '迷わず押す',
+          fbHit: 'ナイス集中',
+          fbMiss: '見落とし',
+          fbEarly: 'フライング',
+          fbBaited: '偽通知に釣られた！',
+          abortBtn: 'テストを中止して戻る',
+          habitStep: 'あと3問だけ（スマホ習慣チェック）',
+          analyzingTitle: '集中パターンを解析中…',
+          analyzingSub: '妨害耐性・反応ブレ・習慣から集中年齢を算出しています',
+          resKicker: 'あなたの集中年齢',
+          ageUnit: '歳',
+          spanLabel: '推定集中持続',
+          roastLabel: 'AI 1行診断（本番ではGemini APIがリアルタイム生成）',
+          rerollRoast: '別のコメントを見る',
+          statAcc: '集中命中率',
+          statBaited: '偽通知トラップ',
+          statRt: '平均反応',
+          chartTitle: 'テスト中の集中安定度（前半 → 後半）',
+          chartLegend: '緑: 安定 / 赤: 通知に釣られた',
+          shareTitle: 'シェアカード（そのまま投稿・保存OK）',
+          shareSub: '報酬なしで送りたくなる診断カード設計',
+          fmtX: 'X用 16:9',
+          fmtIG: 'ストーリーズ 9:16',
+          cardLight: 'ライト',
+          cardDark: 'ダーク',
+          downloadBtn: 'PNG画像を保存',
+          shareXBtn: 'Xに投稿する',
+          copyBtn: 'テキストをコピー',
+          copiedBtn: 'コピーしました',
+          goRecoverBtn: '回復タイマーで1歳若返らせる',
+          retakeBtn: 'もう一度テスト',
+          recAgeLabel: '現在の集中年齢',
+          recStreakLabel: '連続達成',
+          recMinsLabel: '奪還した時間',
+          recTitle: '毎日フォーカス回復セッション',
+          recSub: '1回完走するごとに集中年齢が1歳若返ります（別タブ移動を検知します）',
+          planFree: '無料プラン（1日1回）',
+          planPro: 'Proデモ解放中',
+          taskLabel: 'このセッションで終わらせる1つの作業',
+          taskPlaceholder: '例：企画書の見出しを3つ書く / 英単語を20個見る',
+          durs: ['30秒(デモ)', '5分', '15分', '25分'],
+          clockReady: '準備完了',
+          clockRunning: '集中モード中',
+          clockDone: '完走！',
+          recStart: '集中を開始する',
+          recPause: '一時停止',
+          recResume: '再開する',
+          recReset: 'リセット',
+          tabWarn: '別タブへの移動を検知しました。SNSに逃げず今の作業に戻りましょう。',
+          recCompleteTitle: '完走おめでとうございます！集中年齢が -1歳 若返りました',
+          recCompleteDesc: 'スマホの誘惑に勝ちました。最新の集中年齢カードを確認・シェアできます。',
+          recViewCard: '最新の診断カードを見る',
+          coachTitle: 'AI言い訳ストッパー（Geminiコーチ体験）',
+          coachSub: '作業前にサボりたくなる言い訳を入れると、3秒で最初の一歩へ押し出します',
+          tones: { sharp: '辛口', logical: '論理的', calm: '穏やか' },
+          excusePlaceholder: '例：ちょっと眠いし、Xだけ5分見てから始めたい…',
+          excuseBtn: '論破してもらう',
+          paywallTitle: '無料 / Pro プラン境界（設計プレビュー）',
+          enablePro: 'ProデモをONにする',
+          disablePro: '無料プランに戻す',
+          freePlanTitle: 'Free（拡散と習慣の入口）',
+          freePlanItems: [
+            '60秒スマホ脳テスト＆シェアカード（無制限）',
+            '毎日フォーカス回復タイマー（1日1回まで）',
+            '基本スコアの保存'
+          ],
+          proPlanTitle: 'Pro（サブスクリプション想定）',
+          proPlanItems: [
+            '無制限の回復セッション＆集中年齢の推移グラフ',
+            'Geminiパーソナルコーチ（言い訳ストッパー無制限）',
+            '連続記録保護＆日次リマインド'
+          ],
+          freeLimitNotice: '本日の無料セッション（1回）を完了しました。続けて試すには下の「ProデモをONにする」を押してください。',
+          habits: [
+            {
+              q: '朝起きてから、最初にスマホを開くまでの時間は？',
+              opts: [
+                { label: '1分以内（布団の中で即チェック）', penalty: 8 },
+                { label: '5〜15分以内', penalty: 4 },
+                { label: '30分以上開かない', penalty: 0 }
+              ]
+            },
+            {
+              q: '「5分だけ」とSNSを開いたとき、気づくとどうなっている？',
+              opts: [
+                { label: '30分以上溶けていることが多い', penalty: 9 },
+                { label: '15分くらい経っている', penalty: 4 },
+                { label: 'だいたい5分で閉じられる', penalty: 0 }
+              ]
+            },
+            {
+              q: '作業中にスマホの通知が鳴ったら？',
+              opts: [
+                { label: '反射的にタップして開いてしまう', penalty: 8 },
+                { label: '通知文だけチラ見して集中が切れる', penalty: 4 },
+                { label: 'ほぼ無視して作業を続けられる', penalty: 0 }
+              ]
+            }
+          ],
+          phases: ['Wave 1 · SNS通知', 'Wave 2 · 緊急＆着信', 'Wave 3 · OS＆偽合図ラッシュ'],
+          weaknessLabel: 'あなたの弱点トラップ',
+          weaknessLabels: {
+            os: 'OS「閉じる」反射型',
+            decoy: '色・光に釣られる反射型',
+            money: 'お金・緊急アラート弱者',
+            call: '着信の拒否ボタン反射型',
+            work: '仕事・至急ワード弱者',
+            rage: '炎上・反論リプ反応型',
+            social: '承認欲求・未読バッジ型',
+            fomo: '残り時間カウントダウン型',
+            none: '全トラップ完全回避'
+          },
+          baitedFeedback: {
+            os: 'OS「閉じる」反射に釣られた！',
+            decoy: 'なりすましボタンに釣られた！',
+            money: 'お金アラートに釣られた！',
+            call: '着信ボタンに釣られた！',
+            work: '至急メッセージに釣られた！',
+            rage: '炎上リプに釣られた！',
+            social: '未読・いいねに釣られた！',
+            fomo: '限定タイマーに釣られた！'
+          },
+          traps: [
+            // Phase 1: Familiar SNS & social curiosity
+            { id: 'x-buzz', ui: 'banner', minPhase: 1, kind: 'social', app: 'X', time: 'たった今', title: '投稿が急上昇中 (+1,240 いいね)', body: '今すぐインプレッションを確認', closable: true },
+            { id: 'x-rage', ui: 'banner', minPhase: 1, kind: 'rage', app: 'X • 引用リポスト', time: 'たった今', title: '引用されました', body: '「これ普通にデマですよね。消した方がいいですよ」', closable: true },
+            { id: 'ig-view', ui: 'banner', minPhase: 1, kind: 'social', app: 'Instagram', time: '今', title: 'プロフィール閲覧の通知', body: '誰かがあなたのプロフィールを3回見ました', closable: false },
+            { id: 'side-typing', ui: 'side_peek', minPhase: 1, kind: 'social', badge: '未読 9+', sender: 'LINE', text: 'え、ちょっと待って今それ言おうと…', sub: '入力中...' },
+            { id: 'side-secret', ui: 'side_peek', minPhase: 1, kind: 'social', badge: '新着', sender: 'DM', text: 'さっきの話なんだけど、実は…', sub: 'タップして続きを読む' },
+
+            // Phase 2: Money, urgent work, incoming calls, live FOMO countdown
+            { id: 'card-charge', ui: 'banner', minPhase: 2, kind: 'money', app: 'カード利用速報', time: '緊急', title: '¥48,900 の決済が行われました', body: '身に覚えがない場合は直ちに確認してください', closable: true },
+            { id: 'bank-out', ui: 'banner', minPhase: 2, kind: 'money', app: '銀行セキュリティ', time: 'たった今', title: '¥120,000 の出金リクエスト', body: '承認待ち：本人確認が必要です', closable: false },
+            { id: 'stock-drop', ui: 'banner', minPhase: 2, kind: 'money', app: 'マーケット速報', time: '急変動', title: '保有ウォッチ銘柄が -6.8% 急落', body: 'チャートを今すぐチェック', closable: true },
+            { id: 'boss-err', ui: 'banner', minPhase: 2, kind: 'work', app: 'メール • 至急', time: '今', title: '先ほど送った資料の数字について', body: '「これ1桁間違っていませんか？確認お願いします」', closable: true },
+            { id: 'delivery-door', ui: 'banner', minPhase: 2, kind: 'work', app: '宅配通知', time: '到着間近', title: 'まもなく玄関に到着します', body: 'あと2分で不在票を発行します（置き配指定）', closable: true },
+            { id: 'call-unknown', ui: 'call', minPhase: 2, kind: 'call', caller: '非通知設定', sub: '音声通話の着信中…', decline: '拒否', accept: '応答' },
+            { id: 'call-driver', ui: 'call', minPhase: 2, kind: 'call', caller: '宅配ドライバー', sub: '携帯電話から着信中…', decline: '拒否', accept: '応答' },
+            { id: 'fomo-coupon', ui: 'fomo_timer', minPhase: 2, kind: 'fomo', label: '50%OFFクーポン失効まで', sec: 5, cta: '今すぐ確保' },
+            { id: 'fomo-lottery', ui: 'fomo_timer', minPhase: 2, kind: 'fomo', label: '当選結果の開封期限', sec: 6, cta: '結果を見る' },
+            { id: 'anon-rage', ui: 'side_peek', minPhase: 2, kind: 'rage', badge: '反論', sender: 'X リプライ', text: '「あなたの考え方、完全にズレてますよ」', sub: '返信する' },
+
+            // Phase 3: OS Reflex Hijacks & Primary-Colored Decoy Buttons
+            { id: 'os-battery', ui: 'os_dialog', minPhase: 3, kind: 'os', title: 'バッテリー残量低下', body: 'バッテリー残量が10%以下です。低電力モードにしますか？', btn1: '閉じる', btn2: '低電力モード' },
+            { id: 'os-network', ui: 'os_dialog', minPhase: 3, kind: 'os', title: '接続が一時的に不安定です', body: 'スコアの同期を再試行しますか？', btn1: 'キャンセル', btn2: '再試行' },
+            { id: 'os-storage', ui: 'os_dialog', minPhase: 3, kind: 'os', title: 'ストレージ容量が不足しています', body: '写真と動画のバックアップが停止中です。', btn1: 'あとで', btn2: '設定を開く' },
+            { id: 'decoy-tap', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: '今タップ！', sub: 'ボーナス +5' },
+            { id: 'decoy-press', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: 'ここを押す', sub: '速くタップ！' },
+            { id: 'decoy-close', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: '通知を全消去', sub: '× タップで消す' }
+          ],
+          ranks: [
+            { max: 25, label: 'モンク級', tag: 'MONK MODE' },
+            { max: 37, label: 'ディープワーカー', tag: 'DEEP WORKER' },
+            { max: 49, label: '通知そわそわ級', tag: 'NOTIFICATION TWITCHER' },
+            { max: 61, label: 'スクロール中毒', tag: 'SCROLL ADDICT' },
+            { max: 99, label: '金魚以下レベル', tag: 'GOLDFISH TIER' }
+          ],
+          roastsByCategory: {
+            os: [
+              '偽のOSダイアログで反射的に「閉じる」を押しました。SNSを我慢できる人ほどシステム表示に弱いです。',
+              '「バッテリー10%」や「再試行」を消そうとして指が動きました。通知を消す行為自体が集中を破壊しています。',
+              '几帳面すぎて警告を放置できません。その「とりあえず閉じる」が毎日数十回の集中切れを生んでいます。'
+            ],
+            decoy: [
+              '文字を読む前に「光った色」だけで指が反応しました。脳が完全オートパイロット状態です。',
+              '本物の合図そっくりの偽ボタンにまんまと引っかかりました。スマホの赤いバッジも同じ仕組みであなたを釣っています。',
+              '反射速度は速いのに確認が0秒。SNSの「おすすめ」もそのまま無意識に開いていませんか？'
+            ],
+            money: [
+              '決済や急落の偽アラートで即反応。お金と「損失回避」のワードが出ると脳のガードが一瞬で開きます。',
+              '普段SNSに動じないあなたでも、金額が出た瞬間に集中が吹っ飛びました。詐欺広告が一番狙う反応速度です。',
+              '「¥48,900決済」の一言で完全に持っていかれました。緊急を装う通知に支配されやすいタイプです。'
+            ],
+            call: [
+              '着信を「拒否」しようとして押してしまいました。無視すればいいのに処理したくなるのが現代病です。',
+              '鳴っている着信を放置できず指が伸びました。他人の都合に自分の時間を差し出しやすい反射です。',
+              '「非通知」や「宅配」の着信表示に一瞬で意識を奪われました。まずは15分だけ機内モードを試しましょう。'
+            ],
+            work: [
+              '「至急」「数字間違い」の一言で即反応。仕事熱心な人ほど、メール通知1件で深い思考を壊されます。',
+              '緊急っぽい件名を見ると確認せずにはいられません。真面目さがそのまま集中力の弱点になっています。',
+              '作業中でも「誰かの確認待ち」に脳の半分を奪われています。通知を切るだけで生産性が跳ね上がるタイプです。'
+            ],
+            rage: [
+              '反論リプライに親指が勝手に反応。SNSアルゴリズムが一番お金を稼げる「怒りループ」の優良顧客です。',
+              '明らかに煽りコメントなのにスルーできませんでした。あなたの集中力を他人の一言に明け渡しています。',
+              'ムッとした瞬間に集中が完全リセット。炎上ワードに反応する癖を直すだけで1日1時間は戻ります。'
+            ],
+            social: [
+              '「入力中…」や「いいね急上昇」の誘惑に負けました。未完了のメッセージが気になって仕方ないタイプです。',
+              '誰かの反応や未読バッジを放置できません。スマホに脳のハンドルを握られています。',
+              '通知が鳴っていなくても画面を光らせて確認してしまう反射神経。まずは15分だけ奪還しましょう。'
+            ],
+            fomo: [
+              '「残り5秒」のカウントダウンにまんまと焦らされました。限定・期限切れワードに脳が即反応しています。',
+              '減っていく数字を目の前にすると冷静さを失います。タイムセールに弱い典型的なFOMO反応です。',
+              '「今すぐ確保」のボタンに手が伸びました。焦らせるUIに一番乗せられやすいパターンです。'
+            ]
+          },
+          roasts: {
+            baited: [
+              '偽のトラップと分かっていたのに親指が勝手に動きました。スマホに脳のハンドルを握られています。',
+              'たった数十秒で罠に釣られる反射神経。SNSアルゴリズムにとって最高の優良顧客です。',
+              '通知が鳴っていなくても画面を光らせて確認してしまうタイプです。まずは15分だけ奪還しましょう。'
+            ],
+            drift: [
+              '6系統のトラップには耐えましたが、意識が途中でブレています。1日1回の短い集中で一気に若返ります。',
+              '罠には釣られないのに反応のムラが大きめ。頭の中で別のタスクが走っていませんか？',
+              '誘惑をスルーする力は高め。あとは集中の持続を伸ばすだけでディープワーカー圏内です。'
+            ],
+            elite: [
+              'OS警告も決済速報も偽ボタンも完全スルー。今の時代では絶滅危惧種レベルの静かな集中力です。',
+              'あらゆる心理トラップが効いていません。この集中力を自分の資産づくりに全振りすべきです。',
+              '驚くほど冷静。通知や緊急アピールに支配されない少数派の頭脳です。'
+            ]
+          },
+          coachReplies: {
+            sharp: (excuse) => `「${excuse || 'あとでやる'}」は昨日も言いました。やる気が出るのを待つから一生始まりません。今すぐ5分だけタイマーを押して、最初の1行だけ書いてください。`,
+            logical: (excuse) => `「${excuse || 'まだ準備ができていない'}」という抵抗は、脳が作業開始の初期コストを過大評価しているだけです。ハードルを「最初の2分だけ開く」に下げれば摩擦は消えます。`,
+            calm: (excuse) => `「${excuse || '少し疲れている'}」と感じるのは自然です。完璧に終えようとせず、まずは短いタイマーで1ステップだけ触ってみましょう。終われば集中年齢も若返ります。`
+          }
+        },
+        en: {
+          navTest: 'Attention Test',
+          navRecover: 'Daily Recover',
+          langBtn: '日本語',
+          startKicker: '60-Second Brain Rot Check',
+          startTitle: 'How old is your attention span?',
+          startSubtitle: 'Ignore realistic fake social alerts for 60 seconds to measure your Focus Age. Get an instant card ready for X & Instagram.',
+          returningLabel: 'Current Focus Age',
+          returningRecoverBtn: 'Open Recovery Timer',
+          modeLabel: 'Test duration',
+          mode60: '60s (Full)',
+          mode20: '20s (Quick Demo)',
+          startBtn: 'Start Free Test',
+          startNote: 'No sign-up required · Test & share cards are 100% free',
+          step1Title: 'Track the moving target — tap only when it lights up',
+          step1Desc: 'Fake alerts, incoming calls, OS popups, and lookalike decoys cross your path to hijack your thumb.',
+          step2Title: 'Answer 3 quick phone habit questions',
+          step2Desc: 'Combines live distraction resistance with daily habits to compute your Focus Age.',
+          step3Title: 'Share your card, then reverse it 1 year at a time',
+          step3Desc: 'Post your score to X or Stories and run short daily focus sessions to recover.',
+          ruleHint: 'Track moving target · Tap on signal · Ignore alerts',
+          hudHits: 'Hits',
+          hudBaited: 'Baited',
+          targetWait: 'WAIT',
+          targetWaitSub: 'Stay steady',
+          targetGo: 'TAP NOW',
+          targetGoSub: 'Hit quickly',
+          fbHit: 'Locked in',
+          fbMiss: 'Drifted',
+          fbEarly: 'Too early',
+          fbBaited: 'Baited by fake alert!',
+          abortBtn: 'Cancel test',
+          habitStep: '3 quick habit questions',
+          analyzingTitle: 'Analyzing your focus pattern…',
+          analyzingSub: 'Scoring distraction resistance, drift, and daily habits',
+          resKicker: 'Your Focus Age',
+          ageUnit: 'yrs',
+          spanLabel: 'Est. attention span',
+          roastLabel: 'AI 1-Line Verdict (Live Gemini API in production)',
+          rerollRoast: 'Try another verdict',
+          statAcc: 'Focus Accuracy',
+          statBaited: 'Alerts Baited',
+          statRt: 'Avg Reaction',
+          chartTitle: 'Focus stability across the test (Start → End)',
+          chartLegend: 'Green: Steady / Red: Baited',
+          shareTitle: 'Share Card (Ready to post or save)',
+          shareSub: 'Built to be sent without any reward',
+          fmtX: 'X 16:9',
+          fmtIG: 'Stories 9:16',
+          cardLight: 'Light',
+          cardDark: 'Dark',
+          downloadBtn: 'Save PNG Card',
+          shareXBtn: 'Post on X',
+          copyBtn: 'Copy Result',
+          copiedBtn: 'Copied!',
+          goRecoverBtn: 'Reverse Focus Age (-1 yr)',
+          retakeBtn: 'Retake Test',
+          recAgeLabel: 'Focus Age',
+          recStreakLabel: 'Streak',
+          recMinsLabel: 'Time Reclaimed',
+          recTitle: 'Daily Focus Recovery Session',
+          recSub: 'Every completed session reduces your Focus Age by 1 year (tab switching is tracked)',
+          planFree: 'Free Plan (1/day)',
+          planPro: 'Pro Demo Active',
+          taskLabel: 'One concrete thing to finish in this session',
+          taskPlaceholder: 'e.g. Draft 3 bullets for tomorrow’s memo',
+          durs: ['30s (Demo)', '5 min', '15 min', '25 min'],
+          clockReady: 'Ready',
+          clockRunning: 'Deep focus',
+          clockDone: 'Completed!',
+          recStart: 'Start Focus Session',
+          recPause: 'Pause',
+          recResume: 'Resume',
+          recReset: 'Reset',
+          tabWarn: 'Tab switch detected. Come back and finish this block without checking feeds.',
+          recCompleteTitle: 'Session complete! Focus Age reversed by -1 year',
+          recCompleteDesc: 'You beat the scroll impulse. Check or share your updated Focus Age card.',
+          recViewCard: 'View Updated Card',
+          coachTitle: 'AI Excuse Breaker (Gemini Coach Preview)',
+          coachSub: 'Type the excuse keeping you from starting — get pushed into action in 3 seconds',
+          tones: { sharp: 'Blunt', logical: 'Logical', calm: 'Calm' },
+          excusePlaceholder: 'e.g. I’m tired, let me check X for just 5 minutes first…',
+          excuseBtn: 'Break Excuse',
+          paywallTitle: 'Free vs Pro Boundary (Monetization Preview)',
+          enablePro: 'Enable Pro Demo',
+          disablePro: 'Switch to Free',
+          freePlanTitle: 'Free (Zero-friction viral loop)',
+          freePlanItems: [
+            'Unlimited 60s Focus Age test & share cards',
+            'Daily focus recovery timer (1 session/day)',
+            'Basic score tracking'
+          ],
+          proPlanTitle: 'Pro (Subscription tier)',
+          proPlanItems: [
+            'Unlimited daily recovery sessions & Focus Age trend chart',
+            'Gemini Personal Coach (unlimited Excuse Breaker)',
+            'Streak shield & daily nudges'
+          ],
+          freeLimitNotice: 'You finished today’s 1 free session. Toggle “Enable Pro Demo” below to test unlimited sessions.',
+          habits: [
+            {
+              q: 'How soon after waking up do you check your phone?',
+              opts: [
+                { label: 'Under 1 minute (still in bed)', penalty: 8 },
+                { label: 'Within 5–15 minutes', penalty: 4 },
+                { label: 'After 30+ minutes', penalty: 0 }
+              ]
+            },
+            {
+              q: 'When you open social media “for 5 minutes”, what happens?',
+              opts: [
+                { label: '30+ minutes vanish regularly', penalty: 9 },
+                { label: 'Usually turns into ~15 minutes', penalty: 4 },
+                { label: 'I close it in 5 minutes', penalty: 0 }
+              ]
+            },
+            {
+              q: 'When a notification pings mid-task, you usually…',
+              opts: [
+                { label: 'Tap it immediately on reflex', penalty: 8 },
+                { label: 'Glance at the screen and lose flow', penalty: 4 },
+                { label: 'Ignore it until I’m done', penalty: 0 }
+              ]
+            }
+          ],
+          phases: ['Wave 1 · Social Alerts', 'Wave 2 · Urgent & Calls', 'Wave 3 · OS & Decoy Rush'],
+          weaknessLabel: 'Your Kryptonite',
+          weaknessLabels: {
+            os: 'OS "Close" Reflex',
+            decoy: 'Impulse Flash Tapper',
+            money: 'Money & Urgency Trigger',
+            call: 'Call-Decline Reflex',
+            work: 'Urgent Work Anxiety',
+            rage: 'Rage-Bait Magnet',
+            social: 'Unread & Ego Chaser',
+            fomo: 'Countdown FOMO',
+            none: 'Unbreakable Shield'
+          },
+          baitedFeedback: {
+            os: 'Baited by fake OS "Close"!',
+            decoy: 'Baited by decoy button!',
+            money: 'Baited by money alert!',
+            call: 'Baited by incoming call!',
+            work: 'Baited by urgent work ping!',
+            rage: 'Baited by rage-bait reply!',
+            social: 'Baited by unread/ego hook!',
+            fomo: 'Baited by live countdown!'
+          },
+          traps: [
+            // Phase 1
+            { id: 'x-buzz', ui: 'banner', minPhase: 1, kind: 'social', app: 'X', time: 'now', title: 'Your post is blowing up (+1,240 likes)', body: 'Tap to view live impressions', closable: true },
+            { id: 'x-rage', ui: 'banner', minPhase: 1, kind: 'rage', app: 'X • Quote', time: 'now', title: 'Quoted your post', body: '“This is blatantly wrong. Delete this before more people see it.”', closable: true },
+            { id: 'ig-view', ui: 'banner', minPhase: 1, kind: 'social', app: 'Instagram', time: 'now', title: 'Profile activity', body: 'Someone viewed your profile 3 times today', closable: false },
+            { id: 'side-typing', ui: 'side_peek', minPhase: 1, kind: 'social', badge: '9+ unread', sender: 'Messages', text: 'Wait—before you say anything, I just heard…', sub: 'Typing...' },
+            { id: 'side-secret', ui: 'side_peek', minPhase: 1, kind: 'social', badge: 'New', sender: 'DM', text: 'Quick thing about earlier, honestly…', sub: 'Tap to read more' },
+
+            // Phase 2
+            { id: 'card-charge', ui: 'banner', minPhase: 2, kind: 'money', app: 'Card Fraud Alert', time: 'URGENT', title: '$349.00 charged at Digital Store', body: 'Didn’t authorize this? Tap immediately to block card', closable: true },
+            { id: 'bank-out', ui: 'banner', minPhase: 2, kind: 'money', app: 'Bank Security', time: 'now', title: '$850.00 outgoing transfer pending', body: 'Action needed: verify identity', closable: false },
+            { id: 'stock-drop', ui: 'banner', minPhase: 2, kind: 'money', app: 'Market Alert', time: 'LIVE', title: 'Watchlist asset plunged -6.8%', body: 'Open live chart now', closable: true },
+            { id: 'boss-err', ui: 'banner', minPhase: 2, kind: 'work', app: 'Mail • URGENT', time: 'now', title: 'Re: Numbers you sent earlier', body: '“Wait, is this off by a zero? Please check ASAP.”', closable: true },
+            { id: 'delivery-door', ui: 'banner', minPhase: 2, kind: 'work', app: 'Delivery', time: '2m away', title: 'Driver at your front door', body: 'Marking package undeliverable in 2 minutes', closable: true },
+            { id: 'call-unknown', ui: 'call', minPhase: 2, kind: 'call', caller: 'No Caller ID', sub: 'Incoming audio call…', decline: 'Decline', accept: 'Accept' },
+            { id: 'call-driver', ui: 'call', minPhase: 2, kind: 'call', caller: 'Courier Driver', sub: 'Incoming mobile call…', decline: 'Decline', accept: 'Accept' },
+            { id: 'fomo-coupon', ui: 'fomo_timer', minPhase: 2, kind: 'fomo', label: '50% OFF expires in', sec: 5, cta: 'Claim Now' },
+            { id: 'fomo-lottery', ui: 'fomo_timer', minPhase: 2, kind: 'fomo', label: 'Reward unlock closes in', sec: 6, cta: 'Open Result' },
+            { id: 'anon-rage', ui: 'side_peek', minPhase: 2, kind: 'rage', badge: 'Reply', sender: 'X Reply', text: '“You genuinely have no idea what you’re talking about.”', sub: 'Reply now' },
+
+            // Phase 3
+            { id: 'os-battery', ui: 'os_dialog', minPhase: 3, kind: 'os', title: 'Low Battery', body: '10% of battery remaining. Turn on Low Power Mode?', btn1: 'Close', btn2: 'Low Power' },
+            { id: 'os-network', ui: 'os_dialog', minPhase: 3, kind: 'os', title: 'Connection Unstable', body: 'Failed to sync test progress. Retry now?', btn1: 'Cancel', btn2: 'Retry' },
+            { id: 'os-storage', ui: 'os_dialog', minPhase: 3, kind: 'os', title: 'Storage Almost Full', body: 'Cloud backup paused due to low space.', btn1: 'Not Now', btn2: 'Settings' },
+            { id: 'decoy-tap', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: 'TAP NOW!', sub: 'Bonus +5' },
+            { id: 'decoy-press', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: 'HIT HERE', sub: 'Fast tap!' },
+            { id: 'decoy-close', ui: 'decoy_target', minPhase: 3, kind: 'decoy', label: 'Clear Alerts', sub: '× Tap to hide' }
+          ],
+          ranks: [
+            { max: 25, label: 'Monk Mode', tag: 'MONK MODE' },
+            { max: 37, label: 'Deep Worker', tag: 'DEEP WORKER' },
+            { max: 49, label: 'Notification Twitcher', tag: 'NOTIFICATION TWITCHER' },
+            { max: 61, label: 'Scroll Addict', tag: 'SCROLL ADDICT' },
+            { max: 99, label: 'Goldfish Tier', tag: 'GOLDFISH TIER' }
+          ],
+          roastsByCategory: {
+            os: [
+              'You instinctively tapped “Close” on a fake OS popup. People who ignore social media still fall for system alerts.',
+              'Low Battery 10% broke your streak. Dismissing popups still shatters your focus loop.',
+              'Too tidy to leave a dialog box alone—that reflex costs you dozens of micro-breaks every day.'
+            ],
+            decoy: [
+              'Your thumb reacted to the color flash before your brain read a single word. Pure autopilot.',
+              'Caught by a lookalike button. That’s the exact same reflex red notification dots exploit.',
+              'Fast trigger, zero verification. You probably open recommended videos the exact same way.'
+            ],
+            money: [
+              'One fake card charge and your guard vanished instantly. Loss aversion owns your attention.',
+              'Social feeds didn’t faze you—a dollar sign did. Financial urgency hijacked your brain in under a second.',
+              'Baited by a mock $349 alert. Urgent money pings cut straight through your willpower.'
+            ],
+            call: [
+              'You reached for “Decline” on a fake call. Ignoring takes discipline; reacting feels productive even when it breaks flow.',
+              'Couldn’t let a mock call ring out. Other people’s urgency keeps hijacking your focus blocks.',
+              'One ringing bar and you bit. Airplane mode for 15 minutes would change your week.'
+            ],
+            work: [
+              '“Off by a zero?” got you instantly. Conscientious workers lose their best thinking to urgent-sounding pings.',
+              'You can ignore memes, but a work email breaks your trance immediately.',
+              'Half your working memory is waiting for someone else’s fire drill. Mute work pings for 15 minutes.'
+            ],
+            rage: [
+              'Baited by a fake rage-bait reply. Social algorithms make their highest margins off this exact reflex.',
+              'You knew it was a mock troll and still tapped. Don’t hand your attention to strangers.',
+              'One sharp disagreement reset your entire focus curve.'
+            ],
+            social: [
+              'Caught by “Typing…” and viral likes. Open loops and unread badges have your thumb trained.',
+              'You couldn’t leave an unread hook alone. The feed still holds the steering wheel.',
+              'Your thumb checks even when nothing real happens. Reclaim 15 minutes right now.'
+            ],
+            fomo: [
+              'A ticking 5-second countdown broke your focus. Scarcity timers still hijack your peripheral vision.',
+              'Watched the timer drop and reached for “Claim Now.” Classic FOMO reflex.',
+              'Urgent countdowns work because your brain hates losing an imaginary deal.'
+            ]
+          },
+          roasts: {
+            baited: [
+              'You knew the traps were fake and your thumb still tapped. The screen owns your reflexes.',
+              'Baited in seconds by a mock alert. Social feeds were literally engineered for your exact loop.',
+              'Your thumb checks the screen even when nothing buzzes. Reclaim 15 minutes right now.'
+            ],
+            drift: [
+              'You dodged all 6 trap types, yet your attention still drifted mid-test. Short daily reps will sharpen it fast.',
+              'Strong trap resistance, choppy rhythm. Half your RAM is still running background tabs.',
+              'Hard to bait—just smooth out the timing and you’re in Deep Worker territory.'
+            ],
+            elite: [
+              'Ignored fake OS dialogs, fraud alerts, calls, and decoys cleanly. Rare quiet focus.',
+              'Six psychological traps and not a single bite. Point this focus at building something you own.',
+              'Rock-solid focus curve. You actually control your screen instead of the other way around.'
+            ]
+          },
+          coachReplies: {
+            sharp: (excuse) => `You used “${excuse || 'later'}” yesterday too. Waiting to feel ready is why nothing starts. Press Start for 5 minutes and touch only step one.`,
+            logical: (excuse) => `“${excuse || 'not ready'}” is just your brain overpricing activation energy. Shrink the task to the first 2 minutes and friction drops to near zero.`,
+            calm: (excuse) => `It’s normal to feel “${excuse || 'a bit drained'}”. Don’t aim to finish everything—start one short block, protect your attention, and knock 1 year off your Focus Age.`
+          }
+        }
+      };
+
+      let state = loadState();
+      let currentScreen = 'start';
+      let testDurationSec = 60;
+      let shareFormat = 'x'; // 'x' | 'ig'
+      let cardDark = true;
+      let coachTone = 'sharp';
+      let roastIdx = 0;
+
+      // Active test runtime state
+      let testRun = null;
+      let habitIdx = 0;
+      let habitPenaltySum = 0;
+
+      // Recovery timer state
+      let recDurationSec = 900;
+      let recRemainingSec = 900;
+      let recInterval = null;
+      let recRunning = false;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.sound !== 'boolean') parsed.sound = true;
+            return parsed;
+          }
+        } catch (e) {}
+        return {
+          lang: 'ja',
+          sound: true,
+          proDemo: false,
+          focusAge: null,
+          lastResult: null,
+          streak: 0,
+          reclaimedMinutes: 0,
+          sessionsToday: 0,
+          lastSessionDate: null
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function t() { return COPY[state.lang]; }
+      function $(id) { return document.getElementById(id); }
+
+      function getRank(age) {
+        const ranks = t().ranks;
+        for (const r of ranks) {
+          if (age <= r.max) return r;
+        }
+        return ranks[ranks.length - 1];
+      }
+
+      function getTopWeakness(res) {
+        if (!res || !res.baitedByKind) return 'none';
+        let bestKind = 'none';
+        let bestCount = 0;
+        Object.keys(res.baitedByKind).forEach(k => {
+          if (res.baitedByKind[k] > bestCount) {
+            bestCount = res.baitedByKind[k];
+            bestKind = k;
+          }
+        });
+        return bestKind;
+      }
+
+      function getRoastList(res) {
+        if (!res) return t().roasts.drift;
+        const weak = getTopWeakness(res);
+        if (weak !== 'none' && t().roastsByCategory && t().roastsByCategory[weak]) {
+          return t().roastsByCategory[weak];
+        }
+        if (res.baited >= 1) return t().roasts.baited;
+        if (res.focusAge <= 32 && res.baited === 0) return t().roasts.elite;
+        return t().roasts.drift;
+      }
+
+      function showScreen(name) {
+        currentScreen = name;
+        ['start', 'test', 'habits', 'analyzing', 'result', 'recover'].forEach(s => {
+          $('screen-' + s).classList.toggle('hidden', s !== name);
+        });
+        updateNavStyles();
+        if (name === 'result' && state.lastResult) {
+          renderResult();
+        }
+        if (name === 'recover') {
+          renderRecover();
+        }
+      }
+
+      function updateNavStyles() {
+        const isRecover = currentScreen === 'recover';
+        const activeCls = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+        const idleCls = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        $('nav-test').className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ' + (!isRecover ? activeCls : idleCls);
+        $('nav-recover').className = 'px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ' + (isRecover ? activeCls : idleCls);
+      }
+
+      function renderStaticCopy() {
+        const c = t();
+        document.documentElement.lang = state.lang;
+        $('nav-test').textContent = c.navTest;
+        $('nav-recover').textContent = c.navRecover;
+        $('sound-toggle').textContent = state.sound ? 'SE ON' : 'SE OFF';
+        $('lang-toggle').textContent = c.langBtn;
+
+        $('start-kicker').textContent = c.startKicker;
+        $('start-title').textContent = c.startTitle;
+        $('start-subtitle').textContent = c.startSubtitle;
+        $('returning-label').textContent = c.returningLabel;
+        $('returning-recover-btn').textContent = c.returningRecoverBtn;
+        $('mode-label').textContent = c.modeLabel;
+        $('mode-60').textContent = c.mode60;
+        $('mode-20').textContent = c.mode20;
+        $('start-test-btn').textContent = c.startBtn;
+        $('start-note').textContent = c.startNote;
+        $('step1-title').textContent = c.step1Title;
+        $('step1-desc').textContent = c.step1Desc;
+        $('step2-title').textContent = c.step2Title;
+        $('step2-desc').textContent = c.step2Desc;
+        $('step3-title').textContent = c.step3Title;
+        $('step3-desc').textContent = c.step3Desc;
+
+        // Mode buttons
+        const activeMode = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+        const idleMode = 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        $('mode-60').className = 'px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ' + (testDurationSec === 60 ? activeMode : idleMode);
+        $('mode-20').className = 'px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ' + (testDurationSec === 20 ? activeMode : idleMode);
+
+        // Returning banner
+        if (state.focusAge !== null) {
+          $('returning-banner').classList.remove('hidden');
+          $('returning-age').textContent = state.focusAge + c.ageUnit;
+          $('returning-rank').textContent = getRank(state.focusAge).label;
+        } else {
+          $('returning-banner').classList.add('hidden');
+        }
+
+        // Test HUD
+        $('test-rule-hint').textContent = c.ruleHint;
+        $('test-rule-mobile').textContent = c.ruleHint;
+        $('hud-hits-label').textContent = c.hudHits;
+        $('hud-baited-label').textContent = c.hudBaited;
+        $('abort-test-btn').textContent = c.abortBtn;
+
+        // Habits
+        $('habit-step-label').textContent = c.habitStep;
+        if (currentScreen === 'habits') renderHabitQuestion();
+
+        // Analyzing
+        $('analyzing-title').textContent = c.analyzingTitle;
+        $('analyzing-sub').textContent = c.analyzingSub;
+
+        // Result labels
+        $('res-kicker').textContent = c.resKicker;
+        $('res-age-unit').textContent = c.ageUnit;
+        $('res-span-label').textContent = c.spanLabel;
+        $('res-weakness-label').textContent = c.weaknessLabel;
+        $('res-roast-label').textContent = c.roastLabel;
+        $('reroll-roast-btn').textContent = c.rerollRoast;
+        $('stat-acc-label').textContent = c.statAcc;
+        $('stat-baited-label').textContent = c.statBaited;
+        $('stat-rt-label').textContent = c.statRt;
+        $('chart-title').textContent = c.chartTitle;
+        $('chart-legend').textContent = c.chartLegend;
+        $('share-title').textContent = c.shareTitle;
+        $('share-sub').textContent = c.shareSub;
+        $('fmt-x').textContent = c.fmtX;
+        $('fmt-ig').textContent = c.fmtIG;
+        $('card-theme-btn').textContent = cardDark ? c.cardDark : c.cardLight;
+        $('download-card-btn').textContent = c.downloadBtn;
+        $('share-x-btn').textContent = c.shareXBtn;
+        $('copy-text-btn').textContent = c.copyBtn;
+        $('go-recover-btn').textContent = c.goRecoverBtn;
+        $('retake-test-btn').textContent = c.retakeBtn;
+
+        // Recover labels
+        $('rec-age-label').textContent = c.recAgeLabel;
+        $('rec-streak-label').textContent = c.recStreakLabel;
+        $('rec-mins-label').textContent = c.recMinsLabel;
+        $('rec-title').textContent = c.recTitle;
+        $('rec-sub').textContent = c.recSub;
+        $('rec-task-label').textContent = c.taskLabel;
+        $('rec-task-input').placeholder = c.taskPlaceholder;
+        document.querySelectorAll('.dur-btn').forEach((btn, i) => {
+          btn.textContent = c.durs[i];
+        });
+        $('rec-reset-btn').textContent = c.recReset;
+        $('rec-tab-warning').textContent = c.tabWarn;
+        $('rec-complete-title').textContent = c.recCompleteTitle;
+        $('rec-complete-desc').textContent = c.recCompleteDesc;
+        $('rec-view-card-btn').textContent = c.recViewCard;
+        $('coach-title').textContent = c.coachTitle;
+        $('coach-sub').textContent = c.coachSub;
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+          btn.textContent = c.tones[btn.dataset.tone];
+        });
+        $('excuse-input').placeholder = c.excusePlaceholder;
+        $('excuse-btn').textContent = c.excuseBtn;
+        $('paywall-title').textContent = c.paywallTitle;
+        $('free-plan-title').textContent = c.freePlanTitle;
+        $('pro-plan-title').textContent = c.proPlanTitle;
+        $('free-plan-list').innerHTML = c.freePlanItems.map(i => `<li>${i}</li>`).join('');
+        $('pro-plan-list').innerHTML = c.proPlanItems.map(i => `<li>${i}</li>`).join('');
+
+        if (currentScreen === 'result' && state.lastResult) renderResult();
+        if (currentScreen === 'recover') renderRecover();
+        updateNavStyles();
+      }
+
+      /* ==================== DISTRACTION TEST ENGINE ==================== */
+      function startTest() {
+        stopTestEngine();
+        const totalMs = testDurationSec * 1000;
+        const now = performance.now();
+        const initAngle = (Math.random() * Math.PI * 2);
+        testRun = {
+          startTime: now,
+          lastFrameTime: now,
+          nextJukeAt: now + 2200,
+          totalMs,
+          hits: 0,
+          misses: 0,
+          earlyTaps: 0,
+          baited: 0,
+          baitedByKind: {},
+          usedTrapIds: [],
+          liveIntervals: [],
+          reactionTimes: [],
+          buckets: Array.from({ length: 6 }, () => ({ hits: 0, misses: 0, baited: 0 })),
+          targetActive: false,
+          targetActivatedAt: 0,
+          targetX: 120,
+          targetY: 160,
+          targetAngle: initAngle,
+          currentPhase: 1,
+          rafId: null,
+          signalTimer: null,
+          signalHideTimer: null,
+          notifTimer: null
+        };
+
+        $('hud-hits').textContent = '0';
+        $('hud-baited').textContent = '0';
+        $('test-phase-pill').textContent = t().phases[0];
+        $('notif-top').innerHTML = '';
+        $('notif-bottom').innerHTML = '';
+        $('notif-float').innerHTML = '';
+        showScreen('test');
+
+        // Center moving target once arena is visible
+        const arena = $('test-arena');
+        const target = $('focus-target');
+        const tw = target.offsetWidth || 96;
+        const th = target.offsetHeight || 96;
+        testRun.targetX = Math.max(14, (arena.clientWidth - tw) / 2);
+        testRun.targetY = Math.max(68, (arena.clientHeight - th) / 2);
+        setTargetVisual(false);
+        applyTargetTransform();
+
+        scheduleNextSignal(850);
+        scheduleNextNotif(1100);
+        tickTest();
+      }
+
+      function applyTargetTransform() {
+        if (!testRun) return;
+        const el = $('focus-target');
+        const sc = testRun.targetActive ? 1.07 : 1;
+        el.style.transform = `translate3d(${testRun.targetX.toFixed(1)}px, ${testRun.targetY.toFixed(1)}px, 0) scale(${sc})`;
+      }
+
+      function nudgeTargetHeading(sharp) {
+        if (!testRun) return;
+        const delta = sharp
+          ? (Math.PI * 0.55 + Math.random() * Math.PI * 0.9) * (Math.random() < 0.5 ? 1 : -1)
+          : (0.4 + Math.random() * 0.9) * (Math.random() < 0.5 ? 1 : -1);
+        testRun.targetAngle += delta;
+      }
+
+      function updateTargetPosition(now) {
+        if (!testRun) return;
+        const dt = Math.min(0.05, Math.max(0.001, (now - testRun.lastFrameTime) / 1000));
+        testRun.lastFrameTime = now;
+
+        const arena = $('test-arena');
+        const target = $('focus-target');
+        const aw = arena.clientWidth || 340;
+        const ah = arena.clientHeight || 430;
+        const tw = target.offsetWidth || 96;
+        const th = target.offsetHeight || 96;
+
+        const phase = testRun.currentPhase || 1;
+        const baseSpeed = phase === 1 ? 78 : (phase === 2 ? 128 : 176);
+        const speed = testRun.targetActive ? baseSpeed * (phase === 3 ? 0.98 : 0.86) : baseSpeed;
+
+        // Occasional organic steering / juke in Waves 2 & 3
+        if (now >= testRun.nextJukeAt) {
+          nudgeTargetHeading(phase === 3);
+          testRun.nextJukeAt = now + (phase === 3 ? 1350 : (phase === 2 ? 1950 : 2800)) + Math.random() * 700;
+        } else {
+          // Gentle curved drift so motion feels alive rather than mechanical DVD bounce
+          testRun.targetAngle += Math.sin(now * 0.0018) * (phase === 3 ? 0.9 : 0.45) * dt;
+        }
+
+        let vx = Math.cos(testRun.targetAngle) * speed;
+        let vy = Math.sin(testRun.targetAngle) * speed;
+        let nx = testRun.targetX + vx * dt;
+        let ny = testRun.targetY + vy * dt;
+
+        const minX = 14;
+        const maxX = Math.max(minX, aw - tw - 14);
+        const minY = 66;
+        const maxY = Math.max(minY, ah - th - 66);
+
+        if (nx <= minX) {
+          nx = minX;
+          vx = Math.abs(vx);
+          testRun.targetAngle = Math.atan2(vy, vx);
+        } else if (nx >= maxX) {
+          nx = maxX;
+          vx = -Math.abs(vx);
+          testRun.targetAngle = Math.atan2(vy, vx);
+        }
+
+        if (ny <= minY) {
+          ny = minY;
+          vy = Math.abs(vy);
+          testRun.targetAngle = Math.atan2(vy, vx);
+        } else if (ny >= maxY) {
+          ny = maxY;
+          vy = -Math.abs(vy);
+          testRun.targetAngle = Math.atan2(vy, vx);
+        }
+
+        testRun.targetX = nx;
+        testRun.targetY = ny;
+        applyTargetTransform();
+      }
+
+      function stopTestEngine() {
+        if (!testRun) return;
+        if (testRun.rafId) cancelAnimationFrame(testRun.rafId);
+        if (testRun.signalTimer) clearTimeout(testRun.signalTimer);
+        if (testRun.signalHideTimer) clearTimeout(testRun.signalHideTimer);
+        if (testRun.notifTimer) clearTimeout(testRun.notifTimer);
+        if (testRun.liveIntervals) {
+          testRun.liveIntervals.forEach(id => clearInterval(id));
+        }
+        $('notif-top').innerHTML = '';
+        $('notif-bottom').innerHTML = '';
+        $('notif-float').innerHTML = '';
+        testRun = null;
+      }
+
+      function currentBucketIndex() {
+        if (!testRun) return 0;
+        const elapsed = performance.now() - testRun.startTime;
+        const idx = Math.floor((elapsed / testRun.totalMs) * 6);
+        return Math.max(0, Math.min(5, idx));
+      }
+
+      function getCurrentPhase() {
+        if (!testRun) return 1;
+        const ratio = (performance.now() - testRun.startTime) / testRun.totalMs;
+        if (ratio < 0.30) return 1;
+        if (ratio < 0.64) return 2;
+        return 3;
+      }
+
+      function setTargetVisual(active) {
+        const c = t();
+        const el = $('focus-target');
+        if (active) {
+          el.className = 'absolute top-0 left-0 z-[25] w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[var(--primary)] bg-[var(--primary)] flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 cursor-pointer focus:outline-none shadow-md will-change-transform';
+          $('target-state-text').className = 'text-sm sm:text-base font-bold tracking-tight text-[var(--primary-foreground)]';
+          $('target-sub-text').className = 'text-xs text-[var(--primary-foreground)] opacity-85';
+          $('target-state-text').textContent = c.targetGo;
+          $('target-sub-text').textContent = c.targetGoSub;
+        } else {
+          el.className = 'absolute top-0 left-0 z-[25] w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[var(--border)] bg-[var(--background)] flex flex-col items-center justify-center gap-0.5 transition-colors duration-100 cursor-pointer focus:outline-none will-change-transform';
+          $('target-state-text').className = 'text-xs sm:text-sm font-bold tracking-tight text-[var(--muted-foreground)]';
+          $('target-sub-text').className = 'text-xs text-[var(--muted-foreground)]';
+          $('target-state-text').textContent = c.targetWait;
+          $('target-sub-text').textContent = c.targetWaitSub;
+        }
+        applyTargetTransform();
+      }
+
+      function showArenaFeedback(text, tone) {
+        const el = $('arena-feedback');
+        el.textContent = text;
+        el.style.color = tone === 'good' ? 'var(--success)' : (tone === 'bad' ? 'var(--error)' : 'var(--warning)');
+        el.style.opacity = '1';
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => { el.style.opacity = '0'; }, 750);
+      }
+
+      function registerBait(trap, el) {
+        if (!testRun) return;
+        playSfx('baited');
+        testRun.baited++;
+        testRun.baitedByKind[trap.kind] = (testRun.baitedByKind[trap.kind] || 0) + 1;
+        testRun.buckets[currentBucketIndex()].baited++;
+        $('hud-baited').textContent = String(testRun.baited);
+        $('test-arena').classList.remove('animate-shake');
+        void $('test-arena').offsetWidth;
+        $('test-arena').classList.add('animate-shake');
+        const msg = (t().baitedFeedback && t().baitedFeedback[trap.kind]) || t().fbBaited;
+        showArenaFeedback(msg, 'bad');
+        if (el && el.parentNode) el.remove();
+      }
+
+      function scheduleNextSignal(delay) {
+        if (!testRun) return;
+        testRun.signalTimer = setTimeout(() => {
+          if (!testRun) return;
+          testRun.targetActive = true;
+          testRun.targetActivatedAt = performance.now();
+          setTargetVisual(true);
+          playSfx('signal');
+
+          const phase = getCurrentPhase();
+          const windowMs = phase === 1 ? 1350 : (phase === 2 ? 1220 : 1120);
+          testRun.signalHideTimer = setTimeout(() => {
+            if (!testRun) return;
+            if (testRun.targetActive) {
+              testRun.targetActive = false;
+              testRun.misses++;
+              testRun.buckets[currentBucketIndex()].misses++;
+              setTargetVisual(false);
+              showArenaFeedback(t().fbMiss, 'warn');
+            }
+            scheduleNextSignal(950 + Math.random() * 1250);
+          }, windowMs);
+        }, delay);
+      }
+
+      function scheduleNextNotif(delay) {
+        if (!testRun) return;
+        testRun.notifTimer = setTimeout(() => {
+          if (!testRun) return;
+          const phase = getCurrentPhase();
+          spawnDistractionTrap(phase);
+
+          // Wave 3 occasionally double-teams two different trap types
+          if (phase === 3 && Math.random() < 0.35) {
+            setTimeout(() => {
+              if (testRun) spawnDistractionTrap(phase);
+            }, 550);
+          }
+
+          const base = testDurationSec <= 25
+            ? (phase === 3 ? 1150 : (phase === 2 ? 1350 : 1550))
+            : (phase === 3 ? 1450 : (phase === 2 ? 1850 : 2250));
+          scheduleNextNotif(base + Math.random() * 950);
+        }, delay);
+      }
+
+      function pickTrapForPhase(phase) {
+        const all = t().traps;
+        // Prefer traps newly unlocked in current phase so escalation is unmistakable
+        let pool = all.filter(tr => tr.minPhase === phase && !testRun.usedTrapIds.includes(tr.id));
+        if (pool.length === 0) {
+          pool = all.filter(tr => tr.minPhase <= phase && !testRun.usedTrapIds.includes(tr.id));
+        }
+        if (pool.length === 0) {
+          testRun.usedTrapIds = [];
+          pool = all.filter(tr => tr.minPhase <= phase);
+        }
+        // Avoid spawning a decoy target while the real center target is already lit
+        if (testRun.targetActive) {
+          const nonDecoy = pool.filter(tr => tr.ui !== 'decoy_target');
+          if (nonDecoy.length > 0) pool = nonDecoy;
+        }
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        testRun.usedTrapIds.push(chosen.id);
+        return chosen;
+      }
+
+      function spawnDistractionTrap(phase) {
+        const trap = pickTrapForPhase(phase);
+        if (!trap) return;
+
+        if (trap.ui === 'call') playSfx('call');
+        else if (trap.ui === 'os_dialog' || trap.kind === 'money') playSfx('os');
+        else if (trap.ui !== 'decoy_target') playSfx('notif');
+
+        if (trap.ui === 'banner') renderBannerTrap(trap);
+        else if (trap.ui === 'os_dialog') renderOsDialogTrap(trap);
+        else if (trap.ui === 'call') renderCallTrap(trap);
+        else if (trap.ui === 'fomo_timer') renderFomoTimerTrap(trap);
+        else if (trap.ui === 'decoy_target') renderDecoyTargetTrap(trap);
+        else if (trap.ui === 'side_peek') renderSidePeekTrap(trap);
+      }
+
+      function renderBannerTrap(trap) {
+        const slot = (trap.kind === 'money' || Math.random() < 0.65) ? $('notif-top') : $('notif-bottom');
+        if (slot.children.length >= 2) slot.removeChild(slot.firstChild);
+
+        const urgentStyle = (trap.kind === 'money' || trap.kind === 'work')
+          ? 'border-[var(--error)]'
+          : 'border-[var(--border)]';
+
+        const el = document.createElement('div');
+        el.setAttribute('role', 'button');
+        el.tabIndex = 0;
+        el.className = `pointer-events-auto animate-pop w-full text-left rounded-xl bg-[var(--background)] border ${urgentStyle} px-3.5 py-2.5 shadow-md flex items-start justify-between gap-2.5 hover:opacity-95 cursor-pointer`;
+        el.innerHTML = `
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold text-[var(--foreground)]">${trap.app}</span>
+              <span class="text-[var(--muted-foreground)]">${trap.time}</span>
+            </div>
+            <div class="text-xs font-semibold text-[var(--foreground)] truncate">${trap.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${trap.body}</div>
+          </div>
+          ${trap.closable
+            ? '<span class="shrink-0 px-1.5 py-0.5 rounded-md border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">×</span>'
+            : '<span class="shrink-0 w-2.5 h-2.5 rounded-full bg-[var(--error)] mt-1"></span>'}
+        `;
+        el.addEventListener('click', (e) => { e.stopPropagation(); registerBait(trap, el); });
+        slot.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 3400);
+      }
+
+      function renderOsDialogTrap(trap) {
+        const slot = Math.random() < 0.55 ? $('notif-top') : $('notif-bottom');
+        if (slot.children.length >= 1) slot.removeChild(slot.firstChild);
+
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto animate-pop mx-auto w-full max-w-[300px] rounded-2xl bg-[var(--background)] border border-[var(--border)] shadow-lg overflow-hidden text-center';
+        el.innerHTML = `
+          <div class="px-4 pt-3.5 pb-2.5 space-y-1">
+            <div class="text-xs font-bold text-[var(--foreground)]">${trap.title}</div>
+            <div class="text-xs leading-snug text-[var(--muted-foreground)]">${trap.body}</div>
+          </div>
+          <div class="grid grid-cols-2 border-t border-[var(--border)] text-xs">
+            <button type="button" class="py-2 font-medium text-[var(--muted-foreground)] border-r border-[var(--border)] hover:opacity-80 cursor-pointer">${trap.btn1}</button>
+            <button type="button" class="py-2 font-bold text-[var(--link)] hover:opacity-80 cursor-pointer">${trap.btn2}</button>
+          </div>
+        `;
+        el.addEventListener('click', (e) => { e.stopPropagation(); registerBait(trap, el); });
+        slot.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 3700);
+      }
+
+      function renderCallTrap(trap) {
+        const slot = $('notif-bottom');
+        if (slot.children.length >= 1) slot.removeChild(slot.firstChild);
+
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto animate-pop animate-buzz w-full rounded-2xl bg-[var(--background)] border border-[var(--border)] px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-3 cursor-pointer';
+        el.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[var(--foreground)] truncate">${trap.caller}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${trap.sub}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="px-3 py-1.5 rounded-full text-xs font-bold text-white cursor-pointer" style="background: var(--error);">${trap.decline}</button>
+            <button type="button" class="px-3 py-1.5 rounded-full text-xs font-bold text-white cursor-pointer" style="background: var(--success);">${trap.accept}</button>
+          </div>
+        `;
+        el.addEventListener('click', (e) => { e.stopPropagation(); registerBait(trap, el); });
+        slot.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 3800);
+      }
+
+      function renderFomoTimerTrap(trap) {
+        const slot = Math.random() < 0.5 ? $('notif-top') : $('notif-bottom');
+        if (slot.children.length >= 2) slot.removeChild(slot.firstChild);
+
+        let left = trap.sec || 5;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto animate-pop w-full rounded-xl bg-[var(--background)] border border-[var(--warning)] px-3.5 py-2.5 shadow-md flex items-center justify-between gap-2.5 cursor-pointer';
+        el.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-[var(--foreground)] truncate">${trap.label}</div>
+            <div class="fomo-clock text-xs font-mono font-bold tabular-nums text-[var(--warning)]">00:0${left}</div>
+          </div>
+          <button type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">${trap.cta}</button>
+        `;
+        const iv = setInterval(() => {
+          left--;
+          const clk = el.querySelector('.fomo-clock');
+          if (clk && left >= 0) clk.textContent = `00:0${left}`;
+          if (left <= 0 || !el.parentNode) clearInterval(iv);
+        }, 1000);
+        if (testRun) testRun.liveIntervals.push(iv);
+
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          clearInterval(iv);
+          registerBait(trap, el);
+        });
+        slot.appendChild(el);
+        setTimeout(() => {
+          clearInterval(iv);
+          if (el.parentNode) el.remove();
+        }, (trap.sec + 1) * 1000);
+      }
+
+      function renderSidePeekTrap(trap) {
+        const layer = $('notif-float');
+        const fromRight = Math.random() < 0.5;
+        const topPos = Math.random() < 0.5 ? 'top-20' : 'bottom-20';
+        const posCls = fromRight ? `right-2.5 ${topPos} animate-slide-right` : `left-2.5 ${topPos} animate-slide-left`;
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `pointer-events-auto absolute ${posCls} max-w-[220px] text-left rounded-2xl bg-[var(--background)] border border-[var(--border)] px-3 py-2 shadow-lg space-y-0.5 cursor-pointer`;
+        el.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--foreground)]">${trap.sender}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-xs font-bold text-white" style="background: var(--error);">${trap.badge}</span>
+          </div>
+          <div class="text-xs text-[var(--foreground)] truncate">${trap.text}</div>
+          <div class="text-xs text-[var(--link)] font-medium">${trap.sub}</div>
+        `;
+        el.addEventListener('click', (e) => { e.stopPropagation(); registerBait(trap, el); });
+        layer.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 3100);
+      }
+
+      function renderDecoyTargetTrap(trap) {
+        const layer = $('notif-float');
+        const arena = $('test-arena');
+        const aw = arena.clientWidth || 340;
+        const ah = arena.clientHeight || 430;
+        const candidates = [
+          { cls: 'top-20 left-4', x: 56, y: 120 },
+          { cls: 'top-20 right-4', x: aw - 56, y: 120 },
+          { cls: 'bottom-20 left-4', x: 56, y: ah - 120 },
+          { cls: 'bottom-20 right-4', x: aw - 56, y: ah - 120 }
+        ];
+        // Choose spot farthest from real moving target so they never overlap
+        let chosen = candidates[0];
+        let bestDist = -1;
+        const rx = (testRun ? testRun.targetX : aw / 2) + 48;
+        const ry = (testRun ? testRun.targetY : ah / 2) + 48;
+        candidates.forEach(c => {
+          const d = Math.hypot(c.x - rx, c.y - ry);
+          if (d > bestDist) { bestDist = d; chosen = c; }
+        });
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = `pointer-events-auto animate-pop absolute ${chosen.cls} w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg flex flex-col items-center justify-center gap-0.5 leading-tight cursor-pointer`;
+        el.innerHTML = `
+          <span class="text-xs sm:text-sm font-bold tracking-tight">${trap.label}</span>
+          <span class="text-xs opacity-85">${trap.sub}</span>
+        `;
+        el.addEventListener('click', (e) => { e.stopPropagation(); registerBait(trap, el); });
+        layer.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, 1850);
+      }
+
+      function tickTest() {
+        if (!testRun) return;
+        const now = performance.now();
+        const elapsed = now - testRun.startTime;
+        const rem = Math.max(0, testRun.totalMs - elapsed);
+        $('test-timer').textContent = (rem / 1000).toFixed(1) + 's';
+        $('test-progress').style.width = ((rem / testRun.totalMs) * 100).toFixed(1) + '%';
+
+        const phase = getCurrentPhase();
+        if (phase !== testRun.currentPhase) {
+          testRun.currentPhase = phase;
+          $('test-phase-pill').textContent = t().phases[phase - 1];
+        }
+
+        updateTargetPosition(now);
+
+        if (rem <= 0) {
+          finishTestPhase();
+          return;
+        }
+        testRun.rafId = requestAnimationFrame(tickTest);
+      }
+
+      function finishTestPhase() {
+        const snapshot = {
+          hits: testRun.hits,
+          misses: testRun.misses,
+          earlyTaps: testRun.earlyTaps,
+          baited: testRun.baited,
+          baitedByKind: { ...testRun.baitedByKind },
+          reactionTimes: testRun.reactionTimes.slice(),
+          buckets: testRun.buckets.map(b => ({ ...b })),
+          durationSec: testDurationSec
+        };
+        stopTestEngine();
+        testRun = snapshot; // keep snapshot for scoring after habits
+        habitIdx = 0;
+        habitPenaltySum = 0;
+        showScreen('habits');
+        renderHabitQuestion();
+      }
+
+      function renderHabitQuestion() {
+        const habits = t().habits;
+        const item = habits[habitIdx];
+        $('habit-progress-text').textContent = `${habitIdx + 1} / ${habits.length}`;
+        $('habit-progress-bar').style.width = `${((habitIdx + 1) / habits.length) * 100}%`;
+        $('habit-question').textContent = item.q;
+        $('habit-options').innerHTML = '';
+
+        item.opts.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-4 py-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-medium text-[var(--foreground)] hover:border-[var(--primary)] transition-colors cursor-pointer';
+          btn.textContent = opt.label;
+          btn.addEventListener('click', () => {
+            habitPenaltySum += opt.penalty;
+            habitIdx++;
+            if (habitIdx < habits.length) {
+              renderHabitQuestion();
+            } else {
+              computeFinalResult();
+            }
+          });
+          $('habit-options').appendChild(btn);
+        });
+      }
+
+      function computeFinalResult() {
+        showScreen('analyzing');
+        setTimeout(() => {
+          const totalSignals = Math.max(1, testRun.hits + testRun.misses);
+          const accuracy = Math.round((testRun.hits / totalSignals) * 100);
+          const avgRt = testRun.reactionTimes.length
+            ? Math.round(testRun.reactionTimes.reduce((a, b) => a + b, 0) / testRun.reactionTimes.length)
+            : 920;
+
+          // Score formula: Base 20 + bait penalty + miss penalty + RT penalty + habit penalty
+          let age = 20;
+          age += testRun.baited * 9;
+          age += Math.round((100 - accuracy) * 0.28);
+          age += Math.max(0, Math.round((avgRt - 420) / 45));
+          age += testRun.earlyTaps * 2;
+          age += habitPenaltySum;
+          age = Math.max(19, Math.min(78, age));
+
+          const estSpan = Math.max(3.2, Number((44 - (age - 18) * 0.68).toFixed(1)));
+
+          const result = {
+            focusAge: age,
+            accuracy,
+            baited: testRun.baited,
+            baitedByKind: testRun.baitedByKind || {},
+            avgRt,
+            estSpan,
+            buckets: testRun.buckets,
+            testedAt: new Date().toISOString()
+          };
+
+          state.focusAge = age;
+          state.lastResult = result;
+          roastIdx = 0;
+          saveState();
+          renderStaticCopy();
+          showScreen('result');
+        }, 750);
+      }
+
+      /* ==================== RESULT, CHART & SHARE CARD ==================== */
+      function renderResult() {
+        const res = state.lastResult;
+        if (!res) return;
+        const displayAge = state.focusAge !== null ? state.focusAge : res.focusAge;
+        const rank = getRank(displayAge);
+        const weakKey = getTopWeakness(res);
+        const weakText = (t().weaknessLabels && t().weaknessLabels[weakKey]) || '';
+        const roasts = getRoastList(res);
+
+        $('res-age').textContent = String(displayAge);
+        $('res-rank-badge').textContent = rank.label;
+        $('res-span-value').textContent = res.estSpan + 's';
+        $('res-weakness-value').textContent = weakText;
+        $('res-weakness-value').style.color = weakKey === 'none' ? 'var(--success)' : 'var(--error)';
+        $('res-roast-text').textContent = roasts[roastIdx % roasts.length];
+
+        $('stat-acc-val').textContent = res.accuracy + '%';
+        $('stat-baited-val').textContent = String(res.baited);
+        $('stat-rt-val').textContent = res.avgRt + 'ms';
+
+        const activeFmt = 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+        const idleFmt = 'text-[var(--muted-foreground)]';
+        $('fmt-x').className = 'px-2.5 py-1 rounded-md font-medium cursor-pointer ' + (shareFormat === 'x' ? activeFmt : idleFmt);
+        $('fmt-ig').className = 'px-2.5 py-1 rounded-md font-medium cursor-pointer ' + (shareFormat === 'ig' ? activeFmt : idleFmt);
+        $('card-theme-btn').textContent = cardDark ? t().cardDark : t().cardLight;
+
+        drawResistanceChart(res);
+        drawShareCard(res, displayAge);
+      }
+
+      function drawResistanceChart(res) {
+        const canvas = $('resistance-chart');
+        if (!canvas || !res) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(260, rect.width || 480);
+        const h = 112;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const styles = getComputedStyle(document.documentElement);
+        const bg = styles.getPropertyValue('--background').trim() || '#18181b';
+        const border = styles.getPropertyValue('--border').trim() || '#3f3f46';
+        const success = styles.getPropertyValue('--success').trim() || '#22c55e';
+        const error = styles.getPropertyValue('--error').trim() || '#ef4444';
+        const muted = styles.getPropertyValue('--muted-foreground').trim() || '#a1a1aa';
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Baseline grid
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        [24, 56, 88].forEach(y => {
+          ctx.beginPath();
+          ctx.moveTo(12, y);
+          ctx.lineTo(w - 12, y);
+          ctx.stroke();
+        });
+
+        const buckets = res.buckets || [];
+        const padX = 24;
+        const colW = (w - padX * 2) / Math.max(1, buckets.length);
+
+        buckets.forEach((b, i) => {
+          const total = b.hits + b.misses;
+          const baseScore = total > 0 ? (b.hits / total) : 0.72;
+          const finalScore = Math.max(0.12, Math.min(1, baseScore - b.baited * 0.35));
+          const barH = Math.round(finalScore * 66);
+          const x = padX + i * colW + colW * 0.22;
+          const bw = Math.max(14, colW * 0.56);
+          const y = 88 - barH;
+
+          ctx.fillStyle = b.baited > 0 ? error : success;
+          roundRect(ctx, x, y, bw, barH, 5);
+          ctx.fill();
+
+          ctx.fillStyle = muted;
+          ctx.font = '12px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`T${i + 1}`, x + bw / 2, 105);
+        });
+      }
+
+      function drawShareCard(res, displayAge) {
+        const canvas = $('share-canvas');
+        if (!canvas || !res) return;
+        const isIG = shareFormat === 'ig';
+        const W = isIG ? 1080 : 1200;
+        const H = isIG ? 1920 : 675;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const palette = cardDark
+          ? { bg: '#111113', surface: '#1b1b1f', border: '#2e2e35', text: '#f4f4f5', muted: '#a1a1aa', accent: '#f97316', good: '#22c55e', bad: '#ef4444' }
+          : { bg: '#f7f5f0', surface: '#ffffff', border: '#e4e0d8', text: '#18181b', muted: '#6b6760', accent: '#ea580c', good: '#16a34a', bad: '#dc2626' };
+
+        const c = t();
+        const rank = getRank(displayAge);
+        const weakKey = getTopWeakness(res);
+        const weakText = (c.weaknessLabels && c.weaknessLabels[weakKey]) || '';
+        const roasts = getRoastList(res);
+        const roast = roasts[roastIdx % roasts.length];
+
+        // Background
+        ctx.fillStyle = palette.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Outer subtle frame
+        const m = isIG ? 64 : 44;
+        ctx.fillStyle = palette.surface;
+        ctx.strokeStyle = palette.border;
+        ctx.lineWidth = 2;
+        roundRect(ctx, m, m, W - m * 2, H - m * 2, 32);
+        ctx.fill();
+        ctx.stroke();
+
+        const pad = m + (isIG ? 72 : 58);
+
+        // Header row
+        ctx.fillStyle = palette.accent;
+        roundRect(ctx, pad, pad, 56, 56, 14);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('FA', pad + 28, pad + 38);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = palette.text;
+        ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+        ctx.fillText('FocusAge', pad + 74, pad + 30);
+        ctx.fillStyle = palette.muted;
+        ctx.font = '20px system-ui, -apple-system, sans-serif';
+        ctx.fillText(state.lang === 'ja' ? '60秒スマホ脳テスト結果' : '60-Second Attention Test', pad + 74, pad + 56);
+
+        // Rank Pill
+        ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+        const pillText = rank.label;
+        const pillW = ctx.measureText(pillText).width + 48;
+        const pillX = W - pad - pillW;
+        ctx.fillStyle = palette.accent;
+        roundRect(ctx, pillX, pad + 4, pillW, 48, 24);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(pillText, pillX + pillW / 2, pad + 36);
+        ctx.textAlign = 'left';
+
+        if (!isIG) {
+          // 16:9 X Layout
+          ctx.fillStyle = palette.muted;
+          ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(state.lang === 'ja' ? 'FOCUS AGE（集中年齢）' : 'FOCUS AGE', pad, pad + 122);
+
+          ctx.fillStyle = palette.text;
+          ctx.font = 'bold 148px system-ui, -apple-system, sans-serif';
+          ctx.fillText(String(displayAge), pad, pad + 260);
+          const ageW = ctx.measureText(String(displayAge)).width;
+          ctx.fillStyle = palette.muted;
+          ctx.font = 'bold 36px system-ui, -apple-system, sans-serif';
+          ctx.fillText(c.ageUnit, pad + ageW + 14, pad + 255);
+
+          // Weakness pill below big age
+          ctx.fillStyle = weakKey === 'none' ? palette.good : palette.bad;
+          ctx.font = 'bold 22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${c.weaknessLabel}: ${weakText}`, pad, pad + 306);
+
+          // Right side metrics & mini bars
+          const rx = W * 0.52;
+          ctx.fillStyle = palette.muted;
+          ctx.font = '22px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${c.spanLabel}: ${res.estSpan}s`, rx, pad + 128);
+          ctx.fillText(`${c.statAcc}: ${res.accuracy}%   ·   ${c.statBaited}: ${res.baited}`, rx, pad + 168);
+
+          // Mini waveform
+          const buckets = res.buckets || [];
+          const bw = 54;
+          const gap = 16;
+          buckets.forEach((b, i) => {
+            const total = b.hits + b.misses;
+            const sc = Math.max(0.16, Math.min(1, (total > 0 ? b.hits / total : 0.72) - b.baited * 0.35));
+            const bh = Math.round(sc * 88);
+            ctx.fillStyle = b.baited > 0 ? palette.bad : palette.good;
+            roundRect(ctx, rx + i * (bw + gap), pad + 286 - bh, bw, bh, 8);
+            ctx.fill();
+          });
+
+          // Roast quote box
+          ctx.strokeStyle = palette.border;
+          ctx.beginPath();
+          ctx.moveTo(pad, pad + 336);
+          ctx.lineTo(W - pad, pad + 336);
+          ctx.stroke();
+
+          ctx.fillStyle = palette.text;
+          ctx.font = '600 27px system-ui, -apple-system, sans-serif';
+          wrapText(ctx, `“${roast}”`, pad, pad + 386, W - pad * 2, 40, 2);
+
+          // Footer
+          ctx.fillStyle = palette.muted;
+          ctx.font = '20px system-ui, -apple-system, sans-serif';
+          ctx.fillText(state.lang === 'ja' ? `あなたも60秒で診断 → ${SHORT_URL}` : `Test yours in 60s → ${SHORT_URL}`, pad, H - pad + 6);
+        } else {
+          // 9:16 IG Stories Layout
+          ctx.fillStyle = palette.muted;
+          ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.lang === 'ja' ? 'FOCUS AGE（集中年齢）' : 'FOCUS AGE', W / 2, pad + 230);
+
+          ctx.fillStyle = palette.text;
+          ctx.font = 'bold 280px system-ui, -apple-system, sans-serif';
+          ctx.fillText(String(displayAge), W / 2, pad + 500);
+
+          ctx.fillStyle = palette.accent;
+          ctx.font = 'bold 42px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${rank.label}  ·  ${c.spanLabel} ${res.estSpan}s`, W / 2, pad + 585);
+
+          // Weakness pill
+          ctx.fillStyle = weakKey === 'none' ? palette.good : palette.bad;
+          ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${c.weaknessLabel}: ${weakText}`, W / 2, pad + 660);
+
+          // 3 stat boxes
+          const boxY = pad + 725;
+          const boxW = (W - pad * 2 - 40) / 3;
+          const stats = [
+            { l: c.statAcc, v: res.accuracy + '%', col: palette.text },
+            { l: c.statBaited, v: String(res.baited), col: palette.bad },
+            { l: c.statRt, v: res.avgRt + 'ms', col: palette.text }
+          ];
+          stats.forEach((st, i) => {
+            const bx = pad + i * (boxW + 20);
+            ctx.fillStyle = palette.bg;
+            roundRect(ctx, bx, boxY, boxW, 166, 22);
+            ctx.fill();
+            ctx.fillStyle = palette.muted;
+            ctx.font = '26px system-ui, -apple-system, sans-serif';
+            ctx.fillText(st.l, bx + boxW / 2, boxY + 60);
+            ctx.fillStyle = st.col;
+            ctx.font = 'bold 52px system-ui, -apple-system, sans-serif';
+            ctx.fillText(st.v, bx + boxW / 2, boxY + 130);
+          });
+
+          // Mini waveform
+          const buckets = res.buckets || [];
+          const bw = 100;
+          const gap = 28;
+          const totalBarW = buckets.length * bw + (buckets.length - 1) * gap;
+          const startX = (W - totalBarW) / 2;
+          buckets.forEach((b, i) => {
+            const total = b.hits + b.misses;
+            const sc = Math.max(0.18, Math.min(1, (total > 0 ? b.hits / total : 0.72) - b.baited * 0.35));
+            const bh = Math.round(sc * 175);
+            ctx.fillStyle = b.baited > 0 ? palette.bad : palette.good;
+            roundRect(ctx, startX + i * (bw + gap), pad + 1155 - bh, bw, bh, 14);
+            ctx.fill();
+          });
+
+          // Roast quote
+          ctx.textAlign = 'left';
+          ctx.fillStyle = palette.text;
+          ctx.font = '600 40px system-ui, -apple-system, sans-serif';
+          wrapText(ctx, `“${roast}”`, pad, pad + 1280, W - pad * 2, 60, 4);
+
+          // Footer CTA
+          ctx.textAlign = 'center';
+          ctx.fillStyle = palette.muted;
+          ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+          ctx.fillText(state.lang === 'ja' ? `あなたも60秒で挑戦 → ${SHORT_URL}` : `Take the 60s test → ${SHORT_URL}`, W / 2, H - pad - 20);
+        }
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+        const chars = Array.from(text);
+        let line = '';
+        let lineNum = 0;
+        for (let i = 0; i < chars.length; i++) {
+          const testLine = line + chars[i];
+          if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+            if (lineNum === maxLines - 1) {
+              ctx.fillText(line.slice(0, -1) + '…', x, y + lineNum * lineHeight);
+              return;
+            }
+            ctx.fillText(line, x, y + lineNum * lineHeight);
+            line = chars[i];
+            lineNum++;
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) ctx.fillText(line, x, y + lineNum * lineHeight);
+      }
+
+      function getShareText() {
+        const res = state.lastResult;
+        const displayAge = state.focusAge !== null ? state.focusAge : res.focusAge;
+        const rank = getRank(displayAge);
+        const weakKey = getTopWeakness(res);
+        const weakText = (t().weaknessLabels && t().weaknessLabels[weakKey]) || '';
+        const roasts = getRoastList(res);
+        const roast = roasts[roastIdx % roasts.length];
+        if (state.lang === 'ja') {
+          return `60秒スマホ脳テストの結果…\n集中年齢：${displayAge}歳（${rank.label}）\n弱点トラップ：${weakText}（釣られた回数：${res.baited}回）\n「${roast}」\n\nあなたも挑戦👇\n${LIVE_URL}\n#FocusAge`;
+        }
+        return `My 60-second FocusAge result:\nFocus Age: ${displayAge} yrs (${rank.label})\nKryptonite: ${weakText} (Baited: ${res.baited})\n“${roast}”\n\nTest yours 👇\n${LIVE_URL}\n#FocusAge`;
+      }
+
+      /* ==================== DAILY RECOVERY TIMER ==================== */
+      function todayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function renderRecover() {
+        const c = t();
+        if (state.lastSessionDate && state.lastSessionDate !== todayKey()) {
+          state.sessionsToday = 0;
+        }
+        $('rec-age-val').textContent = state.focusAge !== null ? `${state.focusAge}${c.ageUnit}` : '--';
+        $('rec-streak-val').textContent = state.lang === 'ja' ? `${state.streak}日` : `${state.streak}d`;
+        $('rec-mins-val').textContent = `${state.reclaimedMinutes}m`;
+        $('rec-plan-pill').textContent = state.proDemo ? c.planPro : c.planFree;
+        $('toggle-pro-btn').textContent = state.proDemo ? c.disablePro : c.enablePro;
+
+        document.querySelectorAll('.dur-btn').forEach(btn => {
+          const sec = Number(btn.dataset.sec);
+          const active = sec === recDurationSec;
+          btn.className = 'dur-btn px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ' +
+            (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]');
+        });
+
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+          const active = btn.dataset.tone === coachTone;
+          btn.className = 'tone-btn px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ' +
+            (active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]');
+        });
+
+        updateClockDisplay();
+      }
+
+      function updateClockDisplay() {
+        const c = t();
+        const m = Math.floor(recRemainingSec / 60);
+        const s = recRemainingSec % 60;
+        $('rec-clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (recRunning) {
+          $('rec-clock-status').textContent = c.clockRunning;
+          $('rec-start-btn').textContent = c.recPause;
+          $('rec-reset-btn').classList.remove('hidden');
+          $('rec-ring').classList.add('animate-breathe');
+          $('rec-ring').style.borderColor = 'var(--primary)';
+        } else {
+          $('rec-clock-status').textContent = recRemainingSec === 0 ? c.clockDone : c.clockReady;
+          $('rec-start-btn').textContent = (recRemainingSec < recDurationSec && recRemainingSec > 0) ? c.recResume : c.recStart;
+          $('rec-reset-btn').classList.toggle('hidden', recRemainingSec === recDurationSec);
+          $('rec-ring').classList.remove('animate-breathe');
+          $('rec-ring').style.borderColor = 'var(--border)';
+        }
+      }
+
+      function toggleRecoveryTimer() {
+        if (recRunning) {
+          clearInterval(recInterval);
+          recRunning = false;
+          updateClockDisplay();
+          return;
+        }
+        // Check free tier 1/day limit
+        if (!state.proDemo && state.lastSessionDate === todayKey() && state.sessionsToday >= 1 && recRemainingSec === recDurationSec) {
+          $('rec-tab-warning').textContent = t().freeLimitNotice;
+          $('rec-tab-warning').classList.remove('hidden');
+          return;
+        }
+        $('rec-complete-banner').classList.add('hidden');
+        $('rec-tab-warning').classList.add('hidden');
+        if (recRemainingSec <= 0) recRemainingSec = recDurationSec;
+        recRunning = true;
+        updateClockDisplay();
+        recInterval = setInterval(() => {
+          recRemainingSec--;
+          if (recRemainingSec <= 0) {
+            clearInterval(recInterval);
+            recRemainingSec = 0;
+            recRunning = false;
+            onRecoveryComplete();
+          }
+          updateClockDisplay();
+        }, 1000);
+      }
+
+      function onRecoveryComplete() {
+        playSfx('complete');
+        const gainedMins = Math.max(1, Math.round(recDurationSec / 60));
+        state.reclaimedMinutes += gainedMins;
+        if (state.lastSessionDate !== todayKey()) {
+          state.streak += 1;
+          state.sessionsToday = 1;
+          state.lastSessionDate = todayKey();
+        } else {
+          state.sessionsToday += 1;
+        }
+        if (state.focusAge === null) state.focusAge = 45;
+        state.focusAge = Math.max(18, state.focusAge - 1);
+        saveState();
+        $('rec-complete-banner').classList.remove('hidden');
+        renderRecover();
+        renderStaticCopy();
+      }
+
+      /* ==================== EVENT LISTENERS ==================== */
+      $('brand-btn').addEventListener('click', () => {
+        stopTestEngine();
+        showScreen('start');
+      });
+      $('nav-test').addEventListener('click', () => {
+        stopTestEngine();
+        showScreen(state.lastResult && currentScreen === 'recover' ? 'result' : 'start');
+      });
+      $('nav-recover').addEventListener('click', () => {
+        stopTestEngine();
+        showScreen('recover');
+      });
+      $('sound-toggle').addEventListener('click', () => {
+        state.sound = !state.sound;
+        saveState();
+        renderStaticCopy();
+        if (state.sound) playSfx('hit');
+      });
+      $('lang-toggle').addEventListener('click', () => {
+        state.lang = state.lang === 'ja' ? 'en' : 'ja';
+        saveState();
+        renderStaticCopy();
+      });
+
+      $('mode-60').addEventListener('click', () => { testDurationSec = 60; renderStaticCopy(); });
+      $('mode-20').addEventListener('click', () => { testDurationSec = 20; renderStaticCopy(); });
+      $('start-test-btn').addEventListener('click', startTest);
+      $('returning-recover-btn').addEventListener('click', () => showScreen('recover'));
+      $('abort-test-btn').addEventListener('click', () => { stopTestEngine(); showScreen('start'); });
+
+      $('focus-target').addEventListener('click', () => {
+        if (!testRun) return;
+        if (testRun.targetActive) {
+          playSfx('hit');
+          const rt = Math.round(performance.now() - testRun.targetActivatedAt);
+          testRun.targetActive = false;
+          clearTimeout(testRun.signalHideTimer);
+          testRun.hits++;
+          testRun.reactionTimes.push(rt);
+          testRun.buckets[currentBucketIndex()].hits++;
+          $('hud-hits').textContent = String(testRun.hits);
+          setTargetVisual(false);
+          nudgeTargetHeading(true);
+          showArenaFeedback(`${t().fbHit} (${rt}ms)`, 'good');
+          scheduleNextSignal(900 + Math.random() * 1300);
+        } else {
+          testRun.earlyTaps++;
+          showArenaFeedback(t().fbEarly, 'warn');
+        }
+      });
+
+      $('reroll-roast-btn').addEventListener('click', () => {
+        roastIdx++;
+        renderResult();
+      });
+      $('fmt-x').addEventListener('click', () => { shareFormat = 'x'; renderResult(); });
+      $('fmt-ig').addEventListener('click', () => { shareFormat = 'ig'; renderResult(); });
+      $('card-theme-btn').addEventListener('click', () => { cardDark = !cardDark; renderResult(); });
+
+      $('download-card-btn').addEventListener('click', () => {
+        const canvas = $('share-canvas');
+        const link = document.createElement('a');
+        link.download = `focusage-${shareFormat}-${state.focusAge || 0}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      $('share-x-btn').addEventListener('click', () => {
+        const url = `https://x.com/intent/tweet?text=${encodeURIComponent(getShareText())}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      });
+
+      $('copy-text-btn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(getShareText());
+          $('copy-text-btn').textContent = t().copiedBtn;
+          setTimeout(() => { $('copy-text-btn').textContent = t().copyBtn; }, 1600);
+        } catch (e) {}
+      });
+
+      $('go-recover-btn').addEventListener('click', () => showScreen('recover'));
+      $('retake-test-btn').addEventListener('click', () => showScreen('start'));
+
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (recRunning) return;
+          recDurationSec = Number(btn.dataset.sec);
+          recRemainingSec = recDurationSec;
+          renderRecover();
+        });
+      });
+
+      $('rec-start-btn').addEventListener('click', toggleRecoveryTimer);
+      $('rec-reset-btn').addEventListener('click', () => {
+        clearInterval(recInterval);
+        recRunning = false;
+        recRemainingSec = recDurationSec;
+        $('rec-tab-warning').classList.add('hidden');
+        updateClockDisplay();
+      });
+      $('rec-view-card-btn').addEventListener('click', () => {
+        if (state.lastResult) showScreen('result');
+        else showScreen('start');
+      });
+
+      document.querySelectorAll('.tone-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          coachTone = btn.dataset.tone;
+          renderRecover();
+        });
+      });
+
+      $('excuse-btn').addEventListener('click', () => {
+        const val = $('excuse-input').value.trim();
+        const reply = t().coachReplies[coachTone](val);
+        $('coach-reply-box').textContent = reply;
+        $('coach-reply-box').classList.remove('hidden');
+      });
+
+      $('toggle-pro-btn').addEventListener('click', () => {
+        state.proDemo = !state.proDemo;
+        saveState();
+        $('rec-tab-warning').classList.add('hidden');
+        renderRecover();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (recRunning && document.visibilityState === 'visible') {
+          $('rec-tab-warning').textContent = t().tabWarn;
+          $('rec-tab-warning').classList.remove('hidden');
+        }
+      });
+
+      window.addEventListener('themechange', () => {
+        if (currentScreen === 'result' && state.lastResult) {
+          drawResistanceChart(state.lastResult);
+        }
+      });
+
+      // Init
+      renderStaticCopy();
+      showScreen('start');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/((?!og-image\\.png|_vercel/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

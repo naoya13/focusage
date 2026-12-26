@@ -93,6 +93,10 @@
     .animate-buzz { animation: ringBuzz 0.65s ease-in-out infinite; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div id="app" class="max-w-xl mx-auto px-4 sm:px-6 py-5 sm:py-8 min-w-0">
@@ -461,6 +465,22 @@
       const STORAGE_KEY = 'focusage_state_v1';
       const LIVE_URL = 'https://focusage.vercel.app/';
       const SHORT_URL = 'focusage.vercel.app';
+
+      function trackStep(path, eventName, restorePath) {
+        try {
+          if (typeof window.va === 'function') {
+            window.va('event', { name: eventName });
+          }
+          if ((location.protocol === 'https:' || location.protocol === 'http:') && location.pathname !== path) {
+            history.pushState({ step: eventName }, '', path);
+            if (restorePath) {
+              setTimeout(() => {
+                try { history.replaceState(null, '', restorePath); } catch (e) {}
+              }, 450);
+            }
+          }
+        } catch (e) {}
+      }
 
       let audioCtx = null;
       function getAudioCtx() {
@@ -1276,6 +1296,7 @@
         $('notif-bottom').innerHTML = '';
         $('notif-float').innerHTML = '';
         showScreen('test');
+        trackStep('/test', 'test_start');
 
         // Center moving target once arena is visible
         const arena = $('test-arena');
@@ -1789,6 +1810,7 @@
           saveState();
           renderStaticCopy();
           showScreen('result');
+          trackStep('/result', 'test_complete');
         }, 750);
       }
 
@@ -2198,6 +2220,7 @@
 
       function onRecoveryComplete() {
         playSfx('complete');
+        trackStep('/recover-done', 'recover_complete', '/recover');
         const gainedMins = Math.max(1, Math.round(recDurationSec / 60));
         state.reclaimedMinutes += gainedMins;
         if (state.lastSessionDate !== todayKey()) {
@@ -2226,6 +2249,7 @@
       });
       $('nav-recover').addEventListener('click', () => {
         stopTestEngine();
+        trackStep('/recover', 'open_recover');
         showScreen('recover');
       });
       $('sound-toggle').addEventListener('click', () => {
@@ -2278,25 +2302,28 @@
       $('download-card-btn').addEventListener('click', () => {
         const canvas = $('share-canvas');
         const link = document.createElement('a');
+        trackStep('/share', 'share_download_png', '/result');
         link.download = `focusage-${shareFormat}-${state.focusAge || 0}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
       });
 
       $('share-x-btn').addEventListener('click', () => {
+        trackStep('/share', 'share_post_x', '/result');
         const url = `https://x.com/intent/tweet?text=${encodeURIComponent(getShareText())}`;
         window.open(url, '_blank', 'noopener,noreferrer');
       });
 
       $('copy-text-btn').addEventListener('click', async () => {
         try {
+          trackStep('/share', 'share_copy_text', '/result');
           await navigator.clipboard.writeText(getShareText());
           $('copy-text-btn').textContent = t().copiedBtn;
           setTimeout(() => { $('copy-text-btn').textContent = t().copyBtn; }, 1600);
         } catch (e) {}
       });
 
-      $('go-recover-btn').addEventListener('click', () => showScreen('recover'));
+      $('go-recover-btn').addEventListener('click', () => { trackStep('/recover', 'open_recover'); showScreen('recover'); });
       $('retake-test-btn').addEventListener('click', () => showScreen('start'));
 
       document.querySelectorAll('.dur-btn').forEach(btn => {
@@ -2337,6 +2364,7 @@
 
       $('toggle-pro-btn').addEventListener('click', () => {
         state.proDemo = !state.proDemo;
+        if (state.proDemo) trackStep('/pro-interest', 'pro_toggle_on', '/recover');
         saveState();
         $('rec-tab-warning').classList.add('hidden');
         renderRecover();
@@ -2356,6 +2384,11 @@
       });
 
       // Init
+      try {
+        if ((location.protocol === 'https:' || location.protocol === 'http:') && location.pathname !== '/') {
+          history.replaceState(null, '', '/');
+        }
+      } catch (e) {}
       renderStaticCopy();
       showScreen('start');
     })();
